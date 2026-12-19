@@ -113,8 +113,8 @@ function layout() {
   loop = edge + G - start;
   pieces.forEach((p, k) => { if (W[k].decor) Object.assign(p.querySelector('img').style, { width: 270 * k941 * ps + 'px', top: 887 * k941 - (FOOT[W[k].decor] || 547) * k941 * ps + 'px' }); });
   benchEls.forEach(el => Object.assign(el.querySelector('img').style, { width: 920 * k941 * bs + 'px', top: foot - 257 * k941 * bs + 'px', left: 0 }));
-  // on phones the scroll hint sits midway between the lowest frame and the floor line
-  document.documentElement.style.setProperty('--hy', vw <= 760 ? Math.max(low + 22, Math.min((low + fy) / 2 + 8, foot - 300 * k941 * bs - 6)) + 'px' : '');
+  // on phones the scroll hint sits low, just above the bench
+  document.documentElement.style.setProperty('--hy', vw <= 760 ? Math.max(low + 22, foot - 300 * k941 * bs - 4) + 'px' : '');
   draw(true);
 }
 
