@@ -51,12 +51,14 @@ function layout() {
   const maxH = vh * (vw <= 760 ? 0.44 : vh < 500 ? 0.46 : 0.38), maxW = Math.min(gap * 0.5, vw * 0.8);
   // hang every work at true relative scale, using the "W × H cm" in data.js; the largest one fills the space
   const cm = W.map(w => { const m = /([\d.,]+)\s*[×x]\s*([\d.,]+)/.exec(w.size || ''); return m ? [parseFloat(m[1].replace(',', '.')), parseFloat(m[2].replace(',', '.'))] : null; });
-  const sH = vh * 0.5, sW = Math.min(gap * 0.72, vw * 0.86);
-  const ppc = Math.min(...cm.filter(Boolean).map(([cw, ch]) => Math.min(sW / cw, sH / ch)));
+  // the smallest work sets the scale: on phones it fills most of the width; anything that would then be too big is held to the space
+  const sH = vh * (vw <= 760 ? 0.62 : 0.6), sW = Math.min(gap * 0.86, vw * 0.92);
+  const smallest = Math.min(...cm.filter(Boolean).map(([cw, ch]) => Math.max(cw, ch)));
+  const ppc = (vw <= 760 ? vw * 0.78 : vh * 0.36) / smallest;
   pieces.forEach((p, k) => {
     const a = aspect(k);
     let h = maxH, w = h * a;
-    if (cm[k] && isFinite(ppc)) { w = cm[k][0] * ppc; h = cm[k][1] * ppc; }
+    if (cm[k] && isFinite(ppc)) { w = cm[k][0] * ppc; h = cm[k][1] * ppc; const s = Math.min(1, sW / w, sH / h); w *= s; h *= s; }
     else if (w > maxW) { w = maxW; h = w / a; }
     const cy = vh * 0.45;
     const f = p.querySelector('.frame');
