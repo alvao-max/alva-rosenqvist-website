@@ -15,8 +15,6 @@ window.SITE = {
       text: "A woman caught mid-laugh, head thrown back and hair sweeping across the canvas, painted in soft blacks and whites." },
     { id: "stilla", title: "Stilla", year: 2026, medium: "Oil on canvas", size: "100 × 120 cm", price: 1400, status: "sold", img: "img/stilla.jpg", frame: "wood",
       text: "A face held between two hands, looking straight out at the viewer, painted in warm sepia from the stray strands of hair to the freckles across the nose." },
-    { id: "tulips", title: "Untitled (Tulips)", year: 2026, medium: "Oil on canvas", size: "100 × 100 cm", status: "available", img: "img/tulips.jpg", frame: "wood",
-      text: "Copper tulips and bright blue cornflowers reaching out of the dark on bending stems." },
     { decor: "calla-stand" },
     { soon: true, size: "110 × 144 cm", img: "img/a5.jpg", frame: "wood" },
     { soon: true, size: "120 × 150 cm", img: "img/a6.jpg", frame: "wood" },
