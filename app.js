@@ -91,7 +91,7 @@ function layout() {
   const k941 = vh / 941, bs = Math.min(0.9, vw * 0.94 / (770 * k941)), foot = 897 * k941;
   // flowers on a plinth (cut from a 941px-tall photo: crop 270×516 from y 425, base at y 887)
   const ps = Math.min(1, bs * 1.4);
-  pieces.forEach((p, k) => { if (W[k].decor) Object.assign(p.querySelector('img').style, { width: 270 * k941 * ps + 'px', top: 887 * k941 - 462 * k941 * ps + 'px' }); });
+  pieces.forEach((p, k) => { if (W[k].decor) Object.assign(p.querySelector('img').style, { width: 270 * k941 * ps + 'px', top: 887 * k941 - 547 * k941 * ps + 'px' }); });
   benchEls.forEach(el => Object.assign(el.querySelector('img').style, { width: 920 * k941 * bs + 'px', top: foot - 257 * k941 * bs + 'px', left: 0 }));
   // on phones the scroll hint moves up to sit just above the bench
   document.documentElement.style.setProperty('--hy', vw <= 760 ? foot - 242 * k941 * bs - 14 + 'px' : '');
