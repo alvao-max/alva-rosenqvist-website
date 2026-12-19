@@ -59,10 +59,7 @@ function layout() {
   Tw = vh * TILE_AR;
   loop = Math.ceil(N / 3) * Tw;
   gap = Tw / 3;
-  pos = W.map((_, k) => (Math.floor(k / 3) + LIGHTS[k % 3]) * Tw);
-  // a flower stand needs less wall than a painting: pull its neighbours in towards it
-  W.forEach((w, k) => { if (!w.decor) return; const d = gap * 0.33;
-    if (k > 0 && !W[k - 1].decor) pos[k - 1] += d; if (k + 1 < N && !W[k + 1].decor) pos[k + 1] -= d; });
+  const wid = W.map(() => 0); // width of each spot on the wall, to space them evenly
   if (oldTw) { x *= Tw / oldTw; target *= Tw / oldTw; }
   const fy = FLOOR * vh;
   document.documentElement.style.setProperty('--fy', fy + 'px');
@@ -72,7 +69,7 @@ function layout() {
   // hang every work at true relative scale, using the "W × H cm" in data.js; the largest one fills the space
   const cm = W.map(w => { if (w.decor) return null; const m = /([\d.,]+)\s*[×x]\s*([\d.,]+)/.exec(w.size || ''); return m ? [parseFloat(m[1].replace(',', '.')), parseFloat(m[2].replace(',', '.'))] : null; });
   // the smallest work sets the scale: on phones it fills most of the width; anything that would then be too big is held to the space
-  const sH = vh * (vw <= 760 ? 0.62 : 0.56), sW = Math.min(gap * 0.86, vw * 0.92);
+  const sH = vh * (vw <= 760 ? 0.56 : 0.56), sW = Math.min(gap * 0.86, vw * 0.92);
   const smallest = Math.min(...cm.filter(Boolean).map(([cw, ch]) => Math.max(cw, ch)));
   const ppc = (vw <= 760 ? vw * 0.78 : vh * 0.56) / smallest;
   let low = 0; // lowest painting edge, to keep the phone scroll hint clear of every frame
@@ -82,11 +79,12 @@ function layout() {
     let h = maxH, w = h * a;
     if (cm[k] && isFinite(ppc)) { w = cm[k][0] * ppc; h = cm[k][1] * ppc; const s = Math.min(1, sW / w, sH / h); w *= s; h *= s; }
     else if (w > maxW) { w = maxW; h = w / a; }
-    const cy = vh * (vw <= 760 ? 0.45 : 0.41);
+    const cy = vh * (vw <= 760 ? 0.43 : 0.41);
     const f = p.querySelector('.frame');
     const fw = W[k].frame ? Math.max(2, Math.round(Math.min(w, h) * FRAME)) : 0;
     f.classList.toggle('wood', !!W[k].frame); f.style.setProperty('--fw', fw + 'px');
     low = Math.max(low, cy + h / 2 + mat + fw);
+    wid[k] = w + 2 * (mat + fw);
     Object.assign(f.style, { width: w + 2 * (mat + fw) + 'px', height: h + 2 * (mat + fw) + 'px', padding: fw + 'px', top: cy + 'px', left: 0 });
     Object.assign(p.querySelector('.pool').style, { width: w * 1.9 + 'px', height: vh * 0.09 + 'px', top: fy + vh * 0.05 + 'px', left: 0 });
     const d = p.querySelector('.dot');
@@ -98,10 +96,15 @@ function layout() {
   const ps = Math.min(1, bs * 1.4);
   // each stand is a 270px-wide cutout; FOOT is the row of its base in the cutout
   const FOOT = { 'calla-stand': 547, 'cream-stand': 462 };
+  pieces.forEach((p, k) => { if (W[k].decor) wid[k] = 140 * k941 * ps; }); // the stand itself, not the flowers' full spread
+  // the same stretch of bare wall between every pair of neighbours, all the way round the loop
+  const G = (loop - wid.reduce((t, v) => t + v, 0)) / N;
+  pos = [LIGHTS[0] * Tw];
+  for (let k = 1; k < N; k++) pos[k] = pos[k - 1] + wid[k - 1] / 2 + G + wid[k] / 2;
   pieces.forEach((p, k) => { if (W[k].decor) Object.assign(p.querySelector('img').style, { width: 270 * k941 * ps + 'px', top: 887 * k941 - (FOOT[W[k].decor] || 547) * k941 * ps + 'px' }); });
   benchEls.forEach(el => Object.assign(el.querySelector('img').style, { width: 920 * k941 * bs + 'px', top: foot - 257 * k941 * bs + 'px', left: 0 }));
   // on phones the scroll hint sits midway between the lowest frame and the floor line
-  document.documentElement.style.setProperty('--hy', vw <= 760 ? (low + fy) / 2 + 8 + 'px' : '');
+  document.documentElement.style.setProperty('--hy', vw <= 760 ? Math.max(low + 22, Math.min((low + fy) / 2 + 8, foot - 300 * k941 * bs - 6)) + 'px' : '');
   draw(true);
 }
 
