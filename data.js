@@ -16,6 +16,9 @@ window.SITE = {
     { decor: "calla-stand" },
     { soon: true, size: "110 × 144 cm", img: "img/a5.jpg", frame: "wood" },
     { soon: true, size: "120 × 150 cm", img: "img/a6.jpg", frame: "wood" },
-    { soon: true, size: "150 × 122 cm", img: "img/a7.jpg", frame: "wood" }
+    { decor: "cream-stand" },
+    { soon: true, size: "150 × 122 cm", img: "img/a7.jpg", frame: "wood" },
+    { soon: true, size: "100 × 130 cm", img: "img/a8.jpg", frame: "wood" },
+    { soon: true, size: "130 × 100 cm", img: "img/a9.jpg", frame: "wood" }
   ]
 };
