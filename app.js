@@ -387,7 +387,7 @@ new MutationObserver(() => { const h = document.documentElement.classList; h.tog
 let fullT;
 function openPanel(name) {
   clearTimeout(closeT);
-  Object.entries(panels).forEach(([n, p]) => { p.classList.remove('closing'); p.hidden = n !== name; });
+  Object.entries(panels).forEach(([n, p]) => { p.hidden = n !== name; });
   body.classList.add('panel');
   clearTimeout(fullT); fullT = setTimeout(() => document.documentElement.classList.add('panel-full'), reduced ? 0 : 520);
   panels[name].scrollTop = 0;
@@ -398,9 +398,9 @@ function closePanels() {
   // fade the open panel out, then hide it
   clearTimeout(fullT); document.documentElement.classList.remove('panel-full');
   const open = Object.values(panels).filter(p => !p.hidden);
-  open.forEach(p => p.classList.add('closing'));
+  open.forEach(p => { p.hidden = true; });   // CSS fades it out
   clearTimeout(closeT);
-  closeT = setTimeout(() => { Object.values(panels).forEach(p => { p.hidden = true; p.classList.remove('closing'); }); body.classList.remove('panel'); }, open.length && !reduced ? 450 : 0);
+  closeT = setTimeout(() => body.classList.remove('panel'), open.length && !reduced ? 420 : 0);
   if (location.hash) history.replaceState(null, '', location.pathname + location.search);
 }
 document.querySelectorAll('[data-close]').forEach(b => b.onclick = closePanels);
