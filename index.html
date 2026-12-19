@@ -9,13 +9,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Julius+Sans+One&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=202612191334">
+<link rel="stylesheet" href="style.css?v=202612191339">
 </head>
 <body>
 
 <header id="top">
   <a class="brand" href="#" data-go="gallery" aria-label="Alva Rosenqvist, back to the wall">
-    <img class="logo" src="img/logo.svg?v=202612191334" alt="Alva Rosenqvist">
+    <img class="logo" src="img/logo.svg?v=202612191339" alt="Alva Rosenqvist">
   </a>
   <button id="menu-btn" aria-label="Menu" aria-expanded="false" aria-controls="menu"><span></span><span></span></button>
   <nav id="menu">
@@ -34,8 +34,8 @@
   <div id="floor"></div>
 </main>
 
-<!-- solid strips at the screen edges: iPhone Safari takes its status bar and toolbar colours from them -->
-<div id="floor-fade" aria-hidden="true"></div><div id="edge-top" aria-hidden="true"></div><div id="edge-bottom" aria-hidden="true"></div>
+<!-- solid strips at the screen edges: iPhone Safari takes its status bar colour from it; nothing fixed touches the bottom, so the toolbar shows the floor through it -->
+<div id="edge-top" aria-hidden="true"></div>
 <div id="dim" aria-hidden="true"></div>
 <img id="stage" alt="" aria-hidden="true">
 
@@ -198,8 +198,8 @@
   </div>
 </section>
 
-<script src="data.js?v=202612191334"></script>
-<script src="app.js?v=202612191334"></script>
+<script src="data.js?v=202612191339"></script>
+<script src="app.js?v=202612191339"></script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 </body>
 </html>

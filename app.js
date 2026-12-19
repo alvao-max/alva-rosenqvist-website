@@ -215,7 +215,7 @@ function theme(c) { if (themeMeta) themeMeta.content = c; edges(); }
 // when such an element appears, so swap in fresh strips now and again once the fades have finished
 let edgeT = 0;
 function edges() {
-  const swap = () => ['edge-top', 'edge-bottom'].forEach(id => { const e = $(id); if (e) e.replaceWith(e.cloneNode(false)); });
+  const swap = () => ['edge-top'].forEach(id => { const e = $(id); if (e) e.replaceWith(e.cloneNode(false)); });
   swap(); clearTimeout(edgeT); edgeT = setTimeout(swap, 1300);
 }
 

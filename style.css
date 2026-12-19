@@ -2,7 +2,7 @@
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html,body{height:100%}
-body{margin:0;background:#0b0604;color:var(--ink);font:16px/1.55 var(--sans);font-weight:300;overflow:hidden;overscroll-behavior:none;touch-action:none}
+body{position:relative;min-height:100vh;min-height:100lvh;margin:0;background:#0b0604;color:var(--ink);font:16px/1.55 var(--sans);font-weight:300;overflow:hidden;overscroll-behavior:none;touch-action:none}
 button,input,select,textarea{font:inherit;color:inherit}
 a{color:inherit;text-decoration:none}
 
@@ -30,14 +30,14 @@ nav a:first-child{display:none}
 /* room */
 /* the room fills the full screen height, also behind phone browser bars */
 #lvh{position:fixed;top:0;left:0;width:0;height:100vh;height:100lvh;visibility:hidden;pointer-events:none}
-#room{position:fixed;top:0;left:0;right:0;height:100vh;height:100lvh;overflow:hidden;background:#1a0f08}
-#wall{position:absolute;inset:0;background:url(img/wall.jpg?v=202612191334) repeat-x 0 0/auto 100%;will-change:background-position}
+#room{position:absolute;top:0;left:0;right:0;height:100vh;height:100lvh;overflow:hidden;background:#1a0f08}
+#wall{position:absolute;inset:0;background:url(img/wall.jpg?v=202612191339) repeat-x 0 0/auto 100%;will-change:background-position}
 #track{position:absolute;inset:0}
 .shade{position:absolute;inset:0;pointer-events:none}
 .ceiling{background:linear-gradient(#000c 0,#0006 6%,#0000 22%)}
 .sides{bottom:auto;height:var(--fy);background:radial-gradient(130% 110% at 50% 40%,#0000 55%,#000a 100%)}
 /* flat floor that runs on past the bottom of the screen, behind phone browser bars, in the page's own colour */
-#floor{position:fixed;left:0;right:0;top:var(--fy);height:200vh;pointer-events:none;background:linear-gradient(#a87e55 0,#cfa277 1.2vh,#dab084 5vh,#ddb287 10vh)}
+#floor{position:absolute;left:0;right:0;top:var(--fy);height:200vh;pointer-events:none;background:linear-gradient(#a87e55 0,#cfa277 1.2vh,#dab084 5vh,#ddb287 10vh)}
 
 .piece{position:absolute;top:0;left:0;will-change:transform}
 .piece .frame{position:absolute;transform:translate(-50%,-50%);padding:0;background:none;box-shadow:0 34px 46px -14px #000d,0 12px 22px -8px #0009,2px 0 0 #0004,0 2px 0 #0005;cursor:pointer;border:0;display:block}
@@ -50,7 +50,7 @@ nav a:first-child{display:none}
 .piece.away .frame{visibility:hidden}
 
 /* wood frame, for works with frame: "wood" in data.js */
-.piece .frame.wood,#stage.wood,#b-img.wood{background:#2a170c url(img/walnut.jpg?v=202612191334) 0 0/256px auto;box-shadow:inset 0 0 0 1px #ffffff14,0 34px 46px -14px #000d,0 12px 22px -8px #0009,1px 1px 0 #2a170b}
+.piece .frame.wood,#stage.wood,#b-img.wood{background:#2a170c url(img/walnut.jpg?v=202612191339) 0 0/256px auto;box-shadow:inset 0 0 0 1px #ffffff14,0 34px 46px -14px #000d,0 12px 22px -8px #0009,1px 1px 0 #2a170b}
 .piece .frame.wood::after{inset:var(--fw,0);box-shadow:inset 0 0 0 1px #0008,inset 2px 2px 6px #000a}
 #b-img.wood{padding:10px}
 
@@ -58,23 +58,18 @@ nav a:first-child{display:none}
 html{background:#0b0604}
 html:has(body.focus){background:#000}
 body.focus{background:#000}
-#edge-top,#edge-bottom{position:fixed;left:0;right:0;height:6px;z-index:9;pointer-events:none}
+#edge-top{position:fixed;left:0;right:0;height:6px;z-index:9;pointer-events:none}
 #edge-top{top:0;background-color:#0b0604}
-#edge-bottom{bottom:0;background-color:#0b0604}
-/* floor darkens into the bottom edge, so the iPhone toolbar below it is dark too */
-#floor-fade{display:none;position:fixed;left:0;right:0;bottom:0;height:9vh;z-index:8;pointer-events:none;background-image:linear-gradient(#0b060400,#0b06048c 55%,#0b0604);transition:opacity 1.2s}
-body.focus #floor-fade{opacity:0}
-@media (max-width:760px),(pointer:coarse){#floor-fade{display:block}}
-body.focus #edge-top,body.focus #edge-bottom{background-color:#000;z-index:13}
+body.focus #edge-top{background-color:#000;z-index:13}
 #floor{transition:opacity 1.2s,visibility 0s}
 body.focus #floor{opacity:0;visibility:hidden;transition:opacity 1.2s,visibility 0s 1.2s}
 
 /* focus mode */
-#dim{position:fixed;inset:-25vh 0;z-index:10;pointer-events:none;opacity:0;transition:opacity 1.6s ease;background:radial-gradient(60% 75% at 36% 50%,#0000008c,#000000e6 70%,#000 100%),linear-gradient(90deg,#0000 30%,#000c 75%)}
+#dim{position:absolute;inset:-25vh 0;z-index:10;pointer-events:none;opacity:0;transition:opacity 1.6s ease;background:radial-gradient(60% 75% at 36% 50%,#0000008c,#000000e6 70%,#000 100%),linear-gradient(90deg,#0000 30%,#000c 75%)}
 body.focus #dim{opacity:1;pointer-events:auto}
 #stage{position:fixed;z-index:12;left:0;top:0;transform-origin:0 0;display:none;padding:0;background:none;box-shadow:0 50px 90px -20px #000,0 0 120px #ffffff12;cursor:zoom-out;object-fit:cover}
 #stage.on{display:block}
-#info{position:fixed;z-index:14;right:clamp(20px,6vw,96px);top:50%;width:min(400px,36vw);transform:translate(24px,-50%);opacity:0;pointer-events:none;transition:opacity .9s ease .7s,transform 1.2s cubic-bezier(.2,.7,.1,1) .6s}
+#info{position:absolute;z-index:14;right:clamp(20px,6vw,96px);top:50%;width:min(400px,36vw);transform:translate(24px,-50%);opacity:0;pointer-events:none;transition:opacity .9s ease .7s,transform 1.2s cubic-bezier(.2,.7,.1,1) .6s}
 body.focus #info{opacity:1;transform:translate(0,-50%);pointer-events:auto}
 body.focus.leaving #info{transition-delay:0s;transition-duration:.35s}
 #info h1{font:400 clamp(32px,3.6vw,50px)/1.1 var(--serif);margin:4px 0 10px}
