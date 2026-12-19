@@ -10,8 +10,8 @@ window.SITE = {
   works: [
     { id: "untitled-hand", title: "Untitled", year: 2026, medium: "Oil on canvas", size: "80 × 80 cm", price: 68000, status: "available", img: "img/untitled-hand-2.jpg", frame: "wood",
       text: "A face half hidden behind a hand, painted close and life-like in soft greys, from the curve of the ear to the smile left showing beneath the fingers." },
-    { id: "glod", title: "Glöd", year: 2026, medium: "Oil and cold wax on canvas", size: "140 × 140 cm", price: 74000, status: "available", img: "img/a2.jpg",
-      text: "Cadmium and burnt sienna worked wet into wet, then scraped back. The warmest piece in the series, meant for a room with evening light." },
+    { id: "untitled-gaze", title: "Untitled", year: 2026, medium: "Oil on canvas", size: "80 × 100 cm", price: 74000, status: "available", img: "img/untitled-gaze.jpg", frame: "wood",
+      text: "A face held between two hands, looking straight out at the viewer, painted in warm sepia from the stray strands of hair to the freckles across the nose." },
     { id: "aska", title: "Aska", year: 2025, medium: "Acrylic and graphite on canvas", size: "100 × 152 cm", price: 52000, status: "reserved", img: "img/a3.jpg",
       text: "A quiet, nearly monochrome surface where the graphite catches the light at an angle. Best seen close." },
     { id: "ang", title: "Äng", year: 2025, medium: "Oil on linen", size: "160 × 119 cm", price: 81000, status: "available", img: "img/a4.jpg",
