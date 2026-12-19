@@ -15,7 +15,10 @@ let vw, vh, Tw, loop, gap, pos = [], x = 0, target = 0;
 let lastInput = -1e9, snapped = true, touched = false, dragging = false, state = 'walk', cur = -1, focusAsap = false;
 
 // ---------- build the wall ----------
-track.innerHTML = W.map((w, k) => `
+track.innerHTML = W.map((w, k) => w.soon ? `
+  <div class="piece soon" data-k="${k}">
+    <div class="soon-card"><p>Coming Soon</p><button class="btn notify" type="button">Notify me</button></div>
+  </div>` : `
   <div class="piece" data-k="${k}">
     <div class="pool"></div>
     <button class="frame" aria-label="${esc(w.title)}, ${esc(w.year)}"><img src="${esc(w.img)}" alt="${esc(w.title)}" draggable="false"></button>
@@ -23,6 +26,10 @@ track.innerHTML = W.map((w, k) => `
   </div>`).join('');
 const pieces = [...track.children];
 pieces.forEach((p, k) => {
+  if (W[k].soon) {
+    p.querySelector('.notify').addEventListener('click', () => { if (moved <= 6) notifyMe(); });
+    return;
+  }
   p.querySelector('img').addEventListener('load', layout);
   p.querySelector('.frame').addEventListener('click', e => {
     if (moved > 6) return;
@@ -54,8 +61,9 @@ function layout() {
   // the smallest work sets the scale: on phones it fills most of the width; anything that would then be too big is held to the space
   const sH = vh * (vw <= 760 ? 0.62 : 0.6), sW = Math.min(gap * 0.86, vw * 0.92);
   const smallest = Math.min(...cm.filter(Boolean).map(([cw, ch]) => Math.max(cw, ch)));
-  const ppc = (vw <= 760 ? vw * 0.78 : vh * 0.36) / smallest;
+  const ppc = (vw <= 760 ? vw * 0.78 : vh * 0.56) / smallest;
   pieces.forEach((p, k) => {
+    if (W[k].soon) { p.querySelector('.soon-card').style.top = vh * 0.45 + 'px'; return; }
     const a = aspect(k);
     let h = maxH, w = h * a;
     if (cm[k] && isFinite(ppc)) { w = cm[k][0] * ppc; h = cm[k][1] * ppc; const s = Math.min(1, sW / w, sH / h); w *= s; h *= s; }
@@ -130,7 +138,7 @@ function tick(t) {
     // only settle onto a painting when the visitor stopped close to one, as a gentle glide
     if (!dragging && !coast && !snapped && t - lastInput > 450 && Math.abs(target - x) < 1 && nearest(target).d < gap * 0.22) { target = nearest(target).wx; snapped = true; }
     if (touched && snapped && !dragging && Math.abs(target - x) < 0.8 && (focusAsap || t - lastInput > 1100) && !body.classList.contains('panel')) {
-      focusAsap = false; touched = false; focus(nearest(x).k);
+      focusAsap = false; touched = false; if (!W[nearest(x).k].soon) focus(nearest(x).k);
     }
   }
   draw();
@@ -220,7 +228,7 @@ function edges() {
 }
 
 function focus(k) {
-  if (state !== 'walk') return;
+  if (state !== 'walk' || W[k].soon) return;
   state = 'focus';
   fillInfo(k);
   const w = W[k], from = rectOf(k), to = stageTarget(aspect(k), k);
@@ -309,6 +317,13 @@ $('i-ask').onclick = () => {
   $('c-msg').value = `I'm interested in "${w.title}" (${w.year}).\n\n`;
   openPanel('contact');
 };
+
+// "Coming soon" spots: ask to hear about new works
+function notifyMe() {
+  $('c-topic').value = 'New works';
+  $('c-msg').value = 'Please let me know when new works are available.\n\n';
+  openPanel('contact');
+}
 
 $('cform').addEventListener('submit', e => {
   e.preventDefault();
