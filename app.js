@@ -7,7 +7,7 @@ const body = document.body, room = $('room'), wall = $('wall'), track = $('track
 const FRAME = 0.015; // wood frame width, as a share of the painting's shorter side
 const TILE_AR = 2079 / 941, LIGHTS = [192 / 1155, 582 / 1155, 962 / 1155], FLOOR = 836 / 941;
 
-const fmt = n => S.currency + ' ' + Math.round(n).toLocaleString('sv-SE').replace(/\u00a0/g, ' ');
+const fmt = n => (S.currency === 'EUR' ? '€' : S.currency + ' ') + Math.round(n).toLocaleString('sv-SE').replace(/\u00a0/g, ' ');
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -289,20 +289,43 @@ info.addEventListener('scroll', () => { if (state === 'focus') stage.style.trans
 info.addEventListener('click', e => { if (e.target === info) closeFocus(); });
 
 function fillInfo(k) {
-  const w = W[k];
+  const w = W[k], buyable = w.status === 'available' && !!w.price;
   $('i-year').textContent = w.year;
   $('i-title').textContent = w.title;
   $('i-spec').textContent = `${w.medium} · ${w.size}`;
   $('i-text').textContent = w.text;
   $('i-price').textContent = w.status === 'sold' ? '' : w.price ? fmt(w.price) : 'Price on request';
   const st = $('i-status'); st.textContent = statusLabel[w.status] || ''; st.className = w.status;
-  $('i-buy').hidden = w.status !== 'available' || !w.price;
+  $('i-buy').hidden = !buyable;
+  $('i-buy').textContent = inCart(w.id) ? 'In your cart · View' : 'Add to cart';
+  $('i-ask').hidden = buyable;
   $('i-ask').textContent = w.status === 'available' ? 'Enquire' : w.status === 'sold' ? 'Ask about similar works' : 'Join the waiting list';
-  $('info').querySelector('.coa').hidden = w.status !== 'available' || !w.price;
+  $('info').querySelector('.coa').hidden = !buyable;
+}
+
+// ---------- cart ----------
+const CART_KEY = 'ar-cart';
+let cart = [];
+try { cart = JSON.parse(localStorage.getItem(CART_KEY)) || []; } catch (e) { cart = []; }
+const byId = id => W.find(w => w.id === id);
+cart = cart.filter(id => { const w = byId(id); return w && w.status === 'available' && w.price; });
+const inCart = id => cart.includes(id);
+function saveCart() { try { localStorage.setItem(CART_KEY, JSON.stringify(cart)); } catch (e) {} renderCart(); }
+function renderCart() {
+  $('cart-n').textContent = cart.length;
+  $('cart-btn').classList.toggle('empty', !cart.length);
+  $('cart-btn').setAttribute('aria-label', `Your selection, ${cart.length} ${cart.length === 1 ? 'work' : 'works'}`);
+  $('cart-empty').hidden = !!cart.length; $('cart-foot').hidden = !cart.length;
+  $('cart-list').innerHTML = cart.map(id => { const w = byId(id); return `<li>
+    <img src="${esc(w.img)}" alt="">
+    <div><h3>${esc(w.title)}</h3><p class="spec">${esc(w.year)} · ${esc(w.medium)} · ${esc(w.size)}</p><button class="rm" data-id="${esc(w.id)}">Remove</button></div>
+    <span class="pr">${fmt(w.price)}</span></li>`; }).join('');
+  $('cart-sub').textContent = fmt(cart.reduce((t, id) => t + byId(id).price, 0));
+  $('cart-list').querySelectorAll('.rm').forEach(b => b.onclick = () => { cart = cart.filter(id => id !== b.dataset.id); saveCart(); });
 }
 
 // ---------- panels ----------
-const panels = { about: $('p-about'), contact: $('p-contact'), buy: $('p-buy'), notify: $('p-notify') };
+const panels = { about: $('p-about'), contact: $('p-contact'), buy: $('p-buy'), notify: $('p-notify'), cart: $('p-cart') };
 function openPanel(name) {
   Object.entries(panels).forEach(([n, p]) => { p.hidden = n !== name; });
   body.classList.add('panel');
@@ -319,7 +342,7 @@ document.querySelectorAll('[data-close]').forEach(b => b.onclick = closePanels);
 document.querySelectorAll('[data-go]').forEach(a => a.addEventListener('click', e => {
   e.preventDefault();
   const g = a.dataset.go;
-  if (g === 'gallery') { closePanels(); unfocus(); } else openPanel(g);
+  if (g === 'gallery') { closePanels(); unfocus(); } else { if (g === 'cart') renderCart(); openPanel(g); }
 }));
 // phone menu
 const menuBtn = $('menu-btn');
@@ -362,31 +385,33 @@ $('cform').addEventListener('submit', e => {
 document.querySelectorAll('.addr').forEach(el => el.textContent = S.email);
 
 // ---------- acquisition ----------
-const INSTALL = 4500;
-let bk = 0, bstep = 0;
-$('i-buy').onclick = () => openBuy(+stage.dataset.k);
-function openBuy(k) {
-  bk = k; const w = W[k];
+let bstep = 0;
+$('i-buy').onclick = () => {
+  const w = W[+stage.dataset.k];
+  if (!inCart(w.id)) { cart.push(w.id); saveCart(); $('i-buy').textContent = 'In your cart · View'; }
+  renderCart(); openPanel('cart');
+};
+$('cart-go').onclick = () => { if (cart.length) openBuy(); };
+function openBuy() {
+  const items = cart.map(byId), w = items[0];
   $('b-img').src = w.img; $('b-img').alt = w.title; $('b-img').classList.toggle('wood', !!w.frame);
-  $('b-title').textContent = w.title;
-  $('b-spec').textContent = `${w.year} · ${w.medium} · ${w.size}`;
-  $('b-price').textContent = fmt(w.price);
-  $('cert-title').textContent = w.title;
+  $('b-title').textContent = items.map(i => i.title).join(', ');
+  $('b-spec').textContent = items.length > 1 ? `${items.length} original works` : `${w.year} · ${w.medium} · ${w.size}`;
+  $('b-items').innerHTML = items.map(i => `<div><dt>${esc(i.title)}</dt><dd>${fmt(i.price)}</dd></div>`).join('');
+  $('cert-title').textContent = w.title + (items.length > 1 ? ` (and ${items.length - 1} more)` : '');
   $('cert-spec').textContent = `${w.year} · ${w.medium} · ${w.size}`;
-  $('cert-no').textContent = `No. AR-${w.year}-${String(k + 1).padStart(3, '0')}`;
-  $('inst-price').textContent = '+ ' + fmt(INSTALL);
+  $('cert-no').textContent = `No. AR-${w.year}-${String(W.indexOf(w) + 1).padStart(3, '0')}`;
   totals(); certName(); show(0);
   openPanel('buy');
 }
 function totals() {
-  const inst = $('d-install').checked;
-  $('b-inst-row').hidden = !inst;
-  $('b-inst').textContent = fmt(INSTALL);
-  $('b-total').textContent = fmt(W[bk].price + (inst ? INSTALL : 0));
-  $('addr').hidden = $('d-studio').checked;
+  const studio = $('d-studio').checked;
+  $('b-ship-row').querySelector('dd').textContent = studio ? 'Collected from the studio' : 'Quoted for your address';
+  $('b-total').textContent = fmt(cart.reduce((t, id) => t + byId(id).price, 0)) + (studio ? '' : ' + shipping');
+  $('addr').hidden = studio;
 }
 function certName() { $('cert-name').textContent = $('b-certname').value.trim() || $('b-name').value.trim() || 'the collector'; }
-['d-white', 'd-install', 'd-studio'].forEach(id => $(id).addEventListener('change', totals));
+['d-white', 'd-studio'].forEach(id => $(id).addEventListener('change', totals));
 ['b-name', 'b-certname'].forEach(id => $(id).addEventListener('input', certName));
 
 const steps = [...document.querySelectorAll('#bform .step')];
@@ -425,6 +450,7 @@ $('bform').addEventListener('submit', e => {
     const d = new Date();
     $('ref').textContent = `AR-${String(d.getFullYear()).slice(2)}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}-${Math.floor(1000 + Math.random() * 9000)}`;
     $('b-note-out').textContent = 'Preview only: requests are not sent anywhere yet.';
+    cart = []; saveCart();
   }
   show(bstep + 1);
 });
@@ -434,6 +460,7 @@ addEventListener('resize', () => { if (state === 'focus') unfocus(); layout(); }
 layout();
 x = pos[0] - gap * 0.6; target = pos[0];
 draw(true);
+renderCart();
 route();
 requestAnimationFrame(tick);
 }

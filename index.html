@@ -9,14 +9,15 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Julius+Sans+One&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=202612191404">
+<link rel="stylesheet" href="style.css?v=202612191410">
 </head>
 <body>
 
 <header id="top">
   <a class="brand" href="#" data-go="gallery" aria-label="Alva Rosenqvist, back to the wall">
-    <img class="logo" src="img/logo.svg?v=202612191404" alt="Alva Rosenqvist">
+    <img class="logo" src="img/logo.svg?v=202612191410" alt="Alva Rosenqvist">
   </a>
+  <button id="cart-btn" aria-label="Your selection, 0 works" data-go="cart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1 12H6z" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M9 8V6a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.2"/></svg><span id="cart-n">0</span></button>
   <button id="menu-btn" aria-label="Menu" aria-expanded="false" aria-controls="menu"><span></span><span></span></button>
   <nav id="menu">
     <a href="#" data-go="gallery">Collection</a>
@@ -47,10 +48,19 @@
   <p class="text" id="i-text"></p>
   <p class="price"><span id="i-price"></span><span id="i-status"></span></p>
   <div class="actions">
-    <button class="btn gold" id="i-buy">Acquire this work</button>
+    <button class="btn gold" id="i-buy">Add to cart</button>
     <button class="btn ghost" id="i-ask">Enquire</button>
   </div>
-  <p class="coa">Includes a hand-signed certificate of authenticity and insured white-glove delivery.</p>
+  <div class="coa">
+    <p class="coa-h">Included with the work</p>
+    <ul>
+      <li>Hand-signed certificate of authenticity</li>
+      <li>Your name in the studio's provenance register</li>
+      <li>Photographed condition report</li>
+      <li>Walnut frame, shipped apart from the canvas for a framer to assemble</li>
+      <li>Delivery insurance (shipping is paid by the buyer)</li>
+    </ul>
+  </div>
 </section>
 
 <footer id="hint" aria-hidden="true">
@@ -68,7 +78,7 @@
       <h2>Alva Rosenqvist</h2>
       <p class="lead">Paintings about weather, light and the slow change of seasons, built up in thin layers over weeks and months.</p>
       <p>Alva works in oil, cold wax and raw pigment on linen. Each piece starts as a colour memory, a specific light on a specific day, and grows through dozens of translucent glazes until the surface feels like it is holding that light rather than describing it.</p>
-      <p>Every work leaves the studio with a hand-signed certificate of authenticity, a provenance record and a condition report, and is crated and delivered by specialist art handlers.</p>
+      <p>Every work leaves the studio with a hand-signed certificate of authenticity, a provenance record and a condition report. Canvas and frame are shipped separately with delivery insurance, ready for a framer to assemble.</p>
       <p class="sample">Sample text, ready to be replaced with your own biography and portrait.</p>
       <button class="btn ghost" data-go="contact">Get in touch</button>
     </div>
@@ -111,6 +121,21 @@
   </div>
 </section>
 
+<!-- Cart -->
+<section class="panel" id="p-cart" role="dialog" aria-modal="true" aria-label="Your selection" hidden>
+  <button class="close" data-close aria-label="Close">&times;</button>
+  <div class="cart">
+    <h2>Your selection</h2>
+    <p class="lead" id="cart-empty">No works selected yet. Open a work on the wall and choose Add to cart.</p>
+    <ul id="cart-list"></ul>
+    <div id="cart-foot">
+      <dl class="lines"><div class="total"><dt>Subtotal</dt><dd id="cart-sub"></dd></div></dl>
+      <p class="note">Each work comes with a signed certificate of authenticity, a provenance entry and a condition report. Canvas and frame ship separately for a framer to assemble. Delivery insurance is included; shipping is paid by the buyer.</p>
+      <div class="nav"><button type="button" class="btn ghost" data-close>Keep browsing</button><button type="button" class="btn gold" id="cart-go">Checkout</button></div>
+    </div>
+  </div>
+</section>
+
 <!-- Acquisition -->
 <section class="panel" id="p-buy" role="dialog" aria-modal="true" aria-label="Acquire this work" hidden>
   <button class="close" data-close aria-label="Close">&times;</button>
@@ -120,9 +145,9 @@
       <h3 id="b-title"></h3>
       <p class="spec" id="b-spec"></p>
       <dl class="lines">
-        <div><dt>Work</dt><dd id="b-price"></dd></div>
-        <div><dt>Crating and insured delivery</dt><dd>Included</dd></div>
-        <div id="b-inst-row" hidden><dt>Installation by art handler</dt><dd id="b-inst"></dd></div>
+        <div id="b-items"></div>
+        <div><dt>Delivery insurance</dt><dd>Included</dd></div>
+        <div id="b-ship-row"><dt>Shipping</dt><dd>Quoted for your address</dd></div>
         <div class="total"><dt>Total</dt><dd id="b-total"></dd></div>
       </dl>
     </aside>
@@ -139,9 +164,9 @@
           <ul class="incl">
             <li><b>Certificate of authenticity</b>Hand-signed by the artist on archival cotton paper, with an embossed studio seal and a unique registration number that matches a label on the back of the work.</li>
             <li><b>Provenance record</b>Your name is entered in the studio register as the first owner of the work, which supports future resale, insurance and loans.</li>
-            <li><b>Condition report</b>Detailed photographs of the surface, edges and verso taken the day the work is crated.</li>
-            <li><b>Museum-grade crating</b>Built to measure with climate buffering, then delivered by specialist art handlers, fully insured door to wall.</li>
-            <li><b>Fourteen days to live with it</b>If the work isn't right in your space, it is collected at no cost within fourteen days of delivery.</li>
+            <li><b>Condition report</b>Detailed photographs of the surface, edges and back taken the day the work is packed.</li>
+            <li><b>Frame and canvas shipped apart</b>To keep the work safe in transit, the canvas and its walnut frame travel separately. A local framer puts them together on arrival.</li>
+            <li><b>Insured delivery</b>Insurance for the journey is included. Shipping itself is paid by the buyer and quoted for your address.</li>
           </ul>
           <div class="cert" aria-label="Certificate preview">
             <p class="ct">Certificate of Authenticity</p>
@@ -168,11 +193,10 @@
 
         <div class="step" data-step="2" hidden>
           <h2>Delivery</h2>
-          <p class="lead">Every work travels in its own crate with specialist handlers. Choose how you'd like to receive it.</p>
+          <p class="lead">The canvas and the frame are packed and shipped separately to protect the work. Have a local framer assemble them when they arrive.</p>
           <div class="opts">
-            <label class="opt"><input type="radio" name="deliv" id="d-white" value="white" checked><span><b>White-glove delivery</b>Uncrated and placed in the room of your choice. Included.</span></label>
-            <label class="opt"><input type="radio" name="deliv" id="d-install" value="install"><span><b>Delivery and installation</b>An art handler hangs and lights the work for you. <i id="inst-price"></i></span></label>
-            <label class="opt"><input type="radio" name="deliv" id="d-studio" value="studio"><span><b>Collect from the studio</b>By appointment, with a short studio visit. Included.</span></label>
+            <label class="opt"><input type="radio" name="deliv" id="d-white" value="ship" checked><span><b>Insured shipping</b>Delivery insurance is included. The shipping cost is quoted for your address and paid by you.</span></label>
+            <label class="opt"><input type="radio" name="deliv" id="d-studio" value="studio"><span><b>Collect from the studio</b>By appointment. No shipping cost.</span></label>
           </div>
           <div class="grid" id="addr">
             <label class="wide">Address<input id="b-addr" autocomplete="street-address"></label>
@@ -200,7 +224,7 @@
           <ol class="next">
             <li><b>Within 24 hours</b>A personal confirmation from Alva, with an invoice or payment link.</li>
             <li><b>Before shipping</b>The certificate is signed and sealed in your name and the work is photographed for its condition report.</li>
-            <li><b>Delivery</b>Crated and delivered by art handlers, usually within two weeks.</li>
+            <li><b>Delivery</b>Canvas and frame are packed separately and shipped insured, with the shipping cost confirmed before dispatch.</li>
           </ol>
           <p class="note" id="b-note-out"></p>
         </div>
@@ -214,8 +238,8 @@
   </div>
 </section>
 
-<script src="data.js?v=202612191404"></script>
-<script src="app.js?v=202612191404"></script>
+<script src="data.js?v=202612191410"></script>
+<script src="app.js?v=202612191410"></script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 </body>
 </html>
