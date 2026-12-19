@@ -67,7 +67,7 @@ function layout() {
     Object.assign(f.style, { width: w + 2 * (mat + fw) + 'px', height: h + 2 * (mat + fw) + 'px', padding: fw + 'px', top: cy + 'px', left: 0 });
     Object.assign(p.querySelector('.pool').style, { width: w * 1.9 + 'px', height: vh * 0.09 + 'px', top: fy + vh * 0.05 + 'px', left: 0 });
     const d = p.querySelector('.dot');
-    if (d) Object.assign(d.style, { left: w / 2 + mat + 14 + 'px', top: cy + h / 2 - 4 + 'px' });
+    if (d) Object.assign(d.style, { left: w / 2 + mat + fw + 12 + 'px', top: cy + h / 2 + mat + fw - 9 + 'px' });
   });
   draw(true);
 }
