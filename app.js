@@ -78,7 +78,8 @@ function layout() {
     if (W[k].decor) return;
     const a = aspect(k);
     let h = maxH, w = h * a;
-    if (cm[k] && isFinite(ppc)) { w = cm[k][0] * ppc; h = cm[k][1] * ppc; const s = Math.min(1, sW / w, sH / h); w *= s; h *= s; }
+    if (cm[k] && isFinite(ppc)) { const ar = cm[k][0] * cm[k][1] * ppc * ppc; w = Math.sqrt(ar * a); h = w / a; // true size, but the photo's own shape so nothing is cropped
+      const s = Math.min(1, sW / w, sH / h); w *= s; h *= s; }
     else if (w > maxW) { w = maxW; h = w / a; }
     const cy = vh * (vw <= 760 ? 0.43 : 0.41);
     const f = p.querySelector('.frame');
