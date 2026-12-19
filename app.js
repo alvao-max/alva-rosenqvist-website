@@ -40,8 +40,8 @@ pieces.forEach((p, k) => {
 });
 
 
-// a bench in front of every real work
-const BENCH_AT = W.map((w, k) => k).filter(k => !W[k].soon);
+// a bench in front of every fourth canvas along the wall
+const BENCH_AT = W.map((w, k) => [k]).filter(([k]) => k % 4 === 0);
 $('benches').innerHTML = BENCH_AT.map(() => '<div class="bench"><img src="img/bench.png" alt="" draggable="false"></div>').join('');
 const benchEls = [...$('benches').children];
 
@@ -84,7 +84,7 @@ function layout() {
     if (d) Object.assign(d.style, { left: w / 2 + mat + fw + 12 + 'px', top: cy + h / 2 + mat + fw - 9 + 'px' });
   });
   // bench: from a 941px-tall photo; crop starts at y 640, feet at y 897, seat 770px wide; shrink on narrow screens
-  const k941 = vh / 941, bs = Math.min(1, vw * 0.94 / (770 * k941), gap * 0.86 / (770 * k941)), foot = 897 * k941;
+  const k941 = vh / 941, bs = Math.min(1, vw * 0.94 / (770 * k941)), foot = 897 * k941;
   benchEls.forEach(el => Object.assign(el.querySelector('img').style, { width: 920 * k941 * bs + 'px', top: foot - 257 * k941 * bs + 'px', left: 0 }));
   // on phones the scroll hint moves up to sit just above the bench
   document.documentElement.style.setProperty('--hy', vw <= 760 ? foot - 242 * k941 * bs - 14 + 'px' : '');
@@ -103,7 +103,8 @@ function draw(force) {
     p.style.transform = `translate3d(${sx.toFixed(1)}px,0,0)`;
   });
   benchEls.forEach((el, i) => {
-    const sx = vw / 2 + wrap(pos[BENCH_AT[i]] - x);
+    const ks = BENCH_AT[i], at = ks.reduce((t, k) => t + pos[k], 0) / ks.length;
+    const sx = vw / 2 + wrap(at - x);
     el.style.transform = `translate3d(${sx.toFixed(1)}px,0,0)`;
   });
 }
