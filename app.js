@@ -40,6 +40,11 @@ pieces.forEach((p, k) => {
 });
 
 
+// a bench in front of every real work
+const BENCH_AT = W.map((w, k) => k).filter(k => !W[k].soon);
+$('benches').innerHTML = BENCH_AT.map(() => '<div class="bench"><img src="img/bench.png" alt="" draggable="false"></div>').join('');
+const benchEls = [...$('benches').children];
+
 function aspect(k) {
   const im = pieces[k].querySelector('img');
   return im.naturalWidth ? im.naturalWidth / im.naturalHeight : 0.78;
@@ -61,7 +66,7 @@ function layout() {
   // hang every work at true relative scale, using the "W × H cm" in data.js; the largest one fills the space
   const cm = W.map(w => { const m = /([\d.,]+)\s*[×x]\s*([\d.,]+)/.exec(w.size || ''); return m ? [parseFloat(m[1].replace(',', '.')), parseFloat(m[2].replace(',', '.'))] : null; });
   // the smallest work sets the scale: on phones it fills most of the width; anything that would then be too big is held to the space
-  const sH = vh * (vw <= 760 ? 0.62 : 0.6), sW = Math.min(gap * 0.86, vw * 0.92);
+  const sH = vh * (vw <= 760 ? 0.62 : 0.56), sW = Math.min(gap * 0.86, vw * 0.92);
   const smallest = Math.min(...cm.filter(Boolean).map(([cw, ch]) => Math.max(cw, ch)));
   const ppc = (vw <= 760 ? vw * 0.78 : vh * 0.56) / smallest;
   pieces.forEach((p, k) => {
@@ -69,7 +74,7 @@ function layout() {
     let h = maxH, w = h * a;
     if (cm[k] && isFinite(ppc)) { w = cm[k][0] * ppc; h = cm[k][1] * ppc; const s = Math.min(1, sW / w, sH / h); w *= s; h *= s; }
     else if (w > maxW) { w = maxW; h = w / a; }
-    const cy = vh * 0.45;
+    const cy = vh * (vw <= 760 ? 0.45 : 0.41);
     const f = p.querySelector('.frame');
     const fw = W[k].frame ? Math.max(2, Math.round(Math.min(w, h) * FRAME)) : 0;
     f.classList.toggle('wood', !!W[k].frame); f.style.setProperty('--fw', fw + 'px');
@@ -78,6 +83,11 @@ function layout() {
     const d = p.querySelector('.dot');
     if (d) Object.assign(d.style, { left: w / 2 + mat + fw + 12 + 'px', top: cy + h / 2 + mat + fw - 9 + 'px' });
   });
+  // bench: from a 941px-tall photo; crop starts at y 640, feet at y 897, seat 770px wide; shrink on narrow screens
+  const k941 = vh / 941, bs = Math.min(1, vw * 0.94 / (770 * k941)), foot = 897 * k941;
+  benchEls.forEach(el => Object.assign(el.querySelector('img').style, { width: 920 * k941 * bs + 'px', top: foot - 257 * k941 * bs + 'px', left: 0 }));
+  // on phones the scroll hint moves up to sit just above the bench
+  document.documentElement.style.setProperty('--hy', vw <= 760 ? foot - 242 * k941 * bs - 14 + 'px' : '');
   draw(true);
 }
 
@@ -91,6 +101,10 @@ function draw(force) {
   pieces.forEach((p, k) => {
     const sx = vw / 2 + wrap(pos[k] - x);
     p.style.transform = `translate3d(${sx.toFixed(1)}px,0,0)`;
+  });
+  benchEls.forEach((el, i) => {
+    const sx = vw / 2 + wrap(pos[BENCH_AT[i]] - x);
+    el.style.transform = `translate3d(${sx.toFixed(1)}px,0,0)`;
   });
 }
 
@@ -280,11 +294,11 @@ function fillInfo(k) {
   $('i-title').textContent = w.title;
   $('i-spec').textContent = `${w.medium} · ${w.size}`;
   $('i-text').textContent = w.text;
-  $('i-price').textContent = w.status === 'sold' ? '' : fmt(w.price);
+  $('i-price').textContent = w.status === 'sold' ? '' : w.price ? fmt(w.price) : 'Price on request';
   const st = $('i-status'); st.textContent = statusLabel[w.status] || ''; st.className = w.status;
-  $('i-buy').hidden = w.status !== 'available';
+  $('i-buy').hidden = w.status !== 'available' || !w.price;
   $('i-ask').textContent = w.status === 'available' ? 'Enquire' : w.status === 'sold' ? 'Ask about similar works' : 'Join the waiting list';
-  $('info').querySelector('.coa').hidden = w.status !== 'available';
+  $('info').querySelector('.coa').hidden = w.status !== 'available' || !w.price;
 }
 
 // ---------- panels ----------
