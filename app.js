@@ -1,0 +1,344 @@
+{
+const S = window.SITE, W = S.works, N = W.length;
+const $ = id => document.getElementById(id);
+const body = document.body, room = $('room'), wall = $('wall'), track = $('track'), stage = $('stage');
+
+// wall tile geometry (img/wall.jpg is 2079 × 941; spotlights sit at these fractions of its width; floor starts at y 836)
+const TILE_AR = 2079 / 941, LIGHTS = [192 / 1155, 582 / 1155, 962 / 1155], FLOOR = 836 / 941;
+
+const fmt = n => S.currency + ' ' + Math.round(n).toLocaleString('sv-SE').replace(/\u00a0/g, ' ');
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+let vw, vh, Tw, loop, gap, pos = [], x = 0, target = 0;
+let lastInput = -1e9, snapped = true, touched = false, dragging = false, state = 'walk', cur = -1, focusAsap = false;
+
+// ---------- build the wall ----------
+track.innerHTML = W.map((w, k) => `
+  <div class="piece" data-k="${k}">
+    <div class="pool"></div>
+    <button class="frame" aria-label="${esc(w.title)}, ${esc(w.year)}"><img src="${esc(w.img)}" alt="${esc(w.title)}" draggable="false"></button>
+    ${w.status === 'sold' ? '<span class="dot" title="Sold"></span>' : ''}
+  </div>`).join('');
+const pieces = [...track.children];
+pieces.forEach((p, k) => {
+  p.querySelector('img').addEventListener('load', layout);
+  p.querySelector('.frame').addEventListener('click', e => {
+    if (moved > 6) return;
+    if (state === 'focus') return unfocus();
+    goTo(k, true);
+  });
+});
+
+function aspect(k) {
+  const im = pieces[k].querySelector('img');
+  return im.naturalWidth ? im.naturalWidth / im.naturalHeight : 0.78;
+}
+
+function layout() {
+  const oldTw = Tw;
+  vw = innerWidth; vh = Math.max(innerHeight, $('lvh').offsetHeight);
+  Tw = vh * TILE_AR;
+  loop = Math.ceil(N / 3) * Tw;
+  gap = Tw / 3;
+  pos = W.map((_, k) => (Math.floor(k / 3) + LIGHTS[k % 3]) * Tw);
+  if (oldTw) { x *= Tw / oldTw; target *= Tw / oldTw; }
+  const fy = FLOOR * vh;
+  document.documentElement.style.setProperty('--fy', fy + 'px');
+  const mat = Math.max(6, vh * 0.012);
+  document.documentElement.style.setProperty('--mat', mat + 'px');
+  const maxH = vh * (vw <= 760 ? 0.44 : vh < 500 ? 0.46 : 0.38), maxW = Math.min(gap * 0.5, vw * 0.8);
+  pieces.forEach((p, k) => {
+    const a = aspect(k);
+    let h = maxH, w = h * a;
+    if (w > maxW) { w = maxW; h = w / a; }
+    const cy = vh * 0.45;
+    const f = p.querySelector('.frame');
+    Object.assign(f.style, { width: w + 2 * mat + 'px', height: h + 2 * mat + 'px', top: cy + 'px', left: 0 });
+    Object.assign(p.querySelector('.pool').style, { width: w * 1.9 + 'px', height: vh * 0.09 + 'px', top: fy + vh * 0.05 + 'px', left: 0 });
+    const d = p.querySelector('.dot');
+    if (d) Object.assign(d.style, { left: w / 2 + mat + 14 + 'px', top: cy + h / 2 - 4 + 'px' });
+  });
+  draw(true);
+}
+
+function wrap(d) { return ((d % loop) + loop * 1.5) % loop - loop / 2; }
+
+let lastDrawn = null;
+function draw(force) {
+  if (!force && lastDrawn === x) return;
+  lastDrawn = x;
+  wall.style.backgroundPosition = `${(((vw / 2 - x) % Tw) + Tw) % Tw}px 0`;
+  pieces.forEach((p, k) => {
+    const sx = vw / 2 + wrap(pos[k] - x);
+    p.style.transform = `translate3d(${sx.toFixed(1)}px,0,0)`;
+  });
+}
+
+// nearest work to a world position: its index and its world x near that position
+function nearest(tx) {
+  let best = { k: 0, wx: 0, d: Infinity };
+  pos.forEach((p, k) => {
+    const wx = p + Math.round((tx - p) / loop) * loop, d = Math.abs(wx - tx);
+    if (d < best.d) best = { k, wx, d };
+  });
+  return best;
+}
+
+function goTo(k, andFocus) {
+  if (state !== 'walk') return;
+  target = pos[k] + Math.round((target - pos[k]) / loop) * loop;
+  snapped = true; touched = true; focusAsap = !!andFocus; lastInput = performance.now() - (andFocus ? 2000 : 0);
+}
+function step(dir) {
+  if (state === 'focus') unfocus();
+  const n = nearest(target);
+  const k = (n.k + dir + N) % N;
+  target = pos[k] + Math.round((n.wx + dir * gap - pos[k]) / loop) * loop;
+  snapped = true; touched = true; focusAsap = false; lastInput = performance.now();
+}
+
+// ---------- motion loop ----------
+let prevT = performance.now();
+function tick(t) {
+  const dt = Math.min(64, t - prevT); prevT = t;
+  if (state === 'walk') {
+    const rate = reduced ? 0.35 : (snapped ? 0.032 : 0.06);
+    const ease = 1 - Math.pow(1 - rate, dt / 16.7);
+    x += (target - x) * ease;
+    if (Math.abs(target - x) < 0.05) x = target;
+    if (!dragging && !snapped && t - lastInput > 450 && Math.abs(target - x) < gap * 0.25) { target = nearest(target).wx; snapped = true; }
+    if (touched && snapped && !dragging && Math.abs(target - x) < 0.8 && (focusAsap || t - lastInput > 1100) && !body.classList.contains('panel')) {
+      focusAsap = false; touched = false; focus(nearest(x).k);
+    }
+  }
+  draw();
+  requestAnimationFrame(tick);
+}
+
+function input(delta) {
+  if (body.classList.contains('panel') || body.classList.contains('menu')) return;
+  if (state === 'focus') { if (Math.abs(delta) < 3) return; unfocus(); }
+  target += delta; lastInput = performance.now(); snapped = false; touched = true; focusAsap = false;
+}
+
+addEventListener('wheel', e => {
+  if (body.classList.contains('panel')) return;
+  e.preventDefault();
+  const m = e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? vh : 1;
+  input((Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY) * m * 0.9);
+}, { passive: false });
+
+let px, py, vel = 0, lt = 0, moved = 0;
+room.addEventListener('pointerdown', e => {
+  if (e.button) return;
+  dragging = true; px = e.clientX; py = e.clientY; vel = 0; moved = 0; lt = performance.now();
+});
+addEventListener('pointermove', e => {
+  if (!dragging) return;
+  const dx = e.clientX - px, dy = e.clientY - py; px = e.clientX; py = e.clientY;
+  const d = -(Math.abs(dx) > Math.abs(dy) ? dx : dy) * 1.15;
+  moved += Math.abs(d);
+  if (moved > 6) { input(d); const now = performance.now(); vel = d / Math.max(8, now - lt); lt = now; }
+});
+addEventListener('pointerup', () => {
+  if (!dragging) return;
+  dragging = false;
+  if (moved > 6 && state === 'walk') { target += vel * 260; lastInput = performance.now(); snapped = false; }
+});
+addEventListener('pointercancel', () => { dragging = false; });
+
+addEventListener('keydown', e => {
+  if (e.key === 'Escape' && body.classList.contains('menu')) { setMenu(false); return; }
+  if (e.key === 'Escape') { if (body.classList.contains('panel')) closePanels(); else closeFocus(); return; }
+  if (body.classList.contains('panel') || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+  if (['ArrowRight', 'ArrowDown', 'PageDown'].includes(e.key) || (e.key === ' ' && !e.shiftKey)) { e.preventDefault(); step(1); }
+  if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(e.key)) { e.preventDefault(); step(-1); }
+  if (e.key === 'Enter' && state === 'walk' && e.target === body) goTo(nearest(x).k, true);
+});
+
+// ---------- focus: the work comes forward ----------
+const statusLabel = { available: 'Available', reserved: 'Reserved', sold: 'Sold' };
+function rectOf(k) { return pieces[k].querySelector('.frame').getBoundingClientRect(); }
+function stageTarget(a) {
+  const mat = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--mat'));
+  const mobile = vw <= 760;
+  // on narrow screens the work sits in the space between the header and the info text
+  const top = 72, bottom = mobile ? vh - 22 - $('info').offsetHeight - 24 : vh;
+  const cx = mobile ? vw / 2 : vw * 0.36, cy = mobile ? (top + bottom) / 2 : vh / 2;
+  let h = mobile ? Math.max(80, bottom - top - 2 * mat) : vh * (vh < 500 ? 0.78 : 0.72), w = h * a;
+  const mw = mobile ? vw * 0.86 : vw * 0.5;
+  if (w > mw) { w = mw; h = w / a; }
+  return { left: cx - w / 2 - mat, top: cy - h / 2 - mat, width: w + 2 * mat, height: h + 2 * mat };
+}
+function place(from, to) {
+  return `translate(${from.left - to.left}px,${from.top - to.top}px) scale(${from.width / to.width},${from.height / to.height})`;
+}
+
+function focus(k) {
+  if (state !== 'walk') return;
+  state = 'focus';
+  fillInfo(k);
+  const w = W[k], from = rectOf(k), to = stageTarget(aspect(k));
+  stage.src = w.img; stage.alt = w.title; stage.dataset.k = k;
+  Object.assign(stage.style, { left: to.left + 'px', top: to.top + 'px', width: to.width + 'px', height: to.height + 'px', transition: 'none', transform: place(from, to) });
+  stage.classList.add('on');
+  pieces[k].classList.add('away');
+  stage.getBoundingClientRect();
+  stage.style.transition = `transform ${reduced ? 0.01 : 2.2}s cubic-bezier(.25,.6,.15,1)`;
+  stage.style.transform = 'none';
+  body.classList.add('focus');
+}
+
+function unfocus() {
+  if (state !== 'focus') return;
+  state = 'leaving';
+  const k = +stage.dataset.k, to = stageTarget(aspect(k));
+  body.classList.add('leaving');
+  body.classList.remove('focus');
+  stage.style.transition = `transform ${reduced ? 0.01 : 0.75}s cubic-bezier(.4,0,.2,1)`;
+  stage.style.transform = place(rectOf(k), to);
+  setTimeout(() => {
+    stage.classList.remove('on'); pieces[k].classList.remove('away');
+    body.classList.remove('leaving'); state = 'walk'; lastInput = performance.now();
+  }, reduced ? 20 : 760);
+}
+// clicking beside the work (or Esc) leaves you on the wall; click a work to bring it forward again
+function closeFocus() { touched = false; focusAsap = false; unfocus(); }
+$('dim').addEventListener('click', closeFocus);
+stage.addEventListener('click', closeFocus);
+
+function fillInfo(k) {
+  const w = W[k];
+  $('i-year').textContent = w.year;
+  $('i-title').textContent = w.title;
+  $('i-spec').textContent = `${w.medium} · ${w.size}`;
+  $('i-text').textContent = w.text;
+  $('i-price').textContent = w.status === 'sold' ? '' : fmt(w.price);
+  const st = $('i-status'); st.textContent = statusLabel[w.status] || ''; st.className = w.status;
+  $('i-buy').hidden = w.status !== 'available';
+  $('i-ask').textContent = w.status === 'available' ? 'Enquire' : w.status === 'sold' ? 'Ask about similar works' : 'Join the waiting list';
+  $('info').querySelector('.coa').hidden = w.status !== 'available';
+}
+
+// ---------- panels ----------
+const panels = { about: $('p-about'), contact: $('p-contact'), buy: $('p-buy') };
+function openPanel(name) {
+  Object.entries(panels).forEach(([n, p]) => { p.hidden = n !== name; });
+  body.classList.add('panel');
+  panels[name].scrollTop = 0;
+  if (name === 'about' || name === 'contact') history.replaceState(null, '', '#' + name);
+  setTimeout(() => panels[name].querySelector('.close').focus({ preventScroll: true }), 50);
+}
+function closePanels() {
+  Object.values(panels).forEach(p => { p.hidden = true; });
+  body.classList.remove('panel');
+  if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+}
+document.querySelectorAll('[data-close]').forEach(b => b.onclick = closePanels);
+document.querySelectorAll('[data-go]').forEach(a => a.addEventListener('click', e => {
+  e.preventDefault();
+  const g = a.dataset.go;
+  if (g === 'gallery') { closePanels(); unfocus(); } else openPanel(g);
+}));
+// phone menu
+const menuBtn = $('menu-btn');
+function setMenu(open) { body.classList.toggle('menu', open); menuBtn.setAttribute('aria-expanded', open); }
+menuBtn.addEventListener('click', () => setMenu(!body.classList.contains('menu')));
+document.querySelectorAll('#menu a').forEach(a => a.addEventListener('click', () => setMenu(false)));
+
+function route() { const h = location.hash.slice(1); if (h === 'about' || h === 'contact') openPanel(h); }
+addEventListener('hashchange', route);
+
+$('i-ask').onclick = () => {
+  const w = W[+stage.dataset.k];
+  $('c-topic').value = 'A specific work';
+  $('c-msg').value = `I'm interested in "${w.title}" (${w.year}).\n\n`;
+  openPanel('contact');
+};
+
+$('cform').addEventListener('submit', e => {
+  e.preventDefault();
+  const subj = `${$('c-topic').value} – from ${$('c-name').value}`;
+  const msg = `${$('c-msg').value}\n\n${$('c-name').value}\n${$('c-email').value}`;
+  $('c-note').textContent = `Your email app should open with this message ready to send. If it doesn't, write to ${S.email}.`;
+  location.href = `mailto:${S.email}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(msg)}`;
+});
+document.querySelectorAll('.addr').forEach(el => el.textContent = S.email);
+
+// ---------- acquisition ----------
+const INSTALL = 4500;
+let bk = 0, bstep = 0;
+$('i-buy').onclick = () => openBuy(+stage.dataset.k);
+function openBuy(k) {
+  bk = k; const w = W[k];
+  $('b-img').src = w.img; $('b-img').alt = w.title;
+  $('b-title').textContent = w.title;
+  $('b-spec').textContent = `${w.year} · ${w.medium} · ${w.size}`;
+  $('b-price').textContent = fmt(w.price);
+  $('cert-title').textContent = w.title;
+  $('cert-spec').textContent = `${w.year} · ${w.medium} · ${w.size}`;
+  $('cert-no').textContent = `No. AR-${w.year}-${String(k + 1).padStart(3, '0')}`;
+  $('inst-price').textContent = '+ ' + fmt(INSTALL);
+  totals(); certName(); show(0);
+  openPanel('buy');
+}
+function totals() {
+  const inst = $('d-install').checked;
+  $('b-inst-row').hidden = !inst;
+  $('b-inst').textContent = fmt(INSTALL);
+  $('b-total').textContent = fmt(W[bk].price + (inst ? INSTALL : 0));
+  $('addr').hidden = $('d-studio').checked;
+}
+function certName() { $('cert-name').textContent = $('b-certname').value.trim() || $('b-name').value.trim() || 'the collector'; }
+['d-white', 'd-install', 'd-studio'].forEach(id => $(id).addEventListener('change', totals));
+['b-name', 'b-certname'].forEach(id => $(id).addEventListener('input', certName));
+
+const steps = [...document.querySelectorAll('#bform .step')];
+function show(i) {
+  bstep = i;
+  steps.forEach((s, j) => s.hidden = j !== i);
+  [...$('steps').children].forEach((li, j) => { li.className = j === i ? 'on' : j < i ? 'past' : ''; });
+  $('steps').hidden = i === 4;
+  $('b-back').style.visibility = i === 0 || i === 4 ? 'hidden' : 'visible';
+  $('b-next').textContent = ['Begin', 'Continue', 'Continue', 'Request acquisition', 'Return to the wall'][i];
+  document.querySelectorAll('#bform .err').forEach(e => e.remove());
+  panels.buy.scrollTop = 0;
+}
+function valid(i) {
+  const need = { 1: ['b-name', 'b-email', 'b-phone', 'b-country'], 2: $('d-studio').checked ? [] : ['b-addr', 'b-zip', 'b-city'], 3: [] }[i] || [];
+  let ok = true;
+  need.forEach(id => {
+    const el = $(id), bad = !el.value.trim() || (el.type === 'email' && !/^\S+@\S+\.\S+$/.test(el.value));
+    el.classList.toggle('bad', bad); if (bad) ok = false;
+  });
+  if (i === 3 && !$('b-terms').checked) ok = false;
+  document.querySelectorAll('#bform .err').forEach(e => e.remove());
+  if (!ok) {
+    const p = document.createElement('p'); p.className = 'err';
+    p.textContent = i === 3 ? 'Please confirm the note above to continue.' : 'Please fill in the highlighted fields.';
+    steps[i].append(p);
+  }
+  return ok;
+}
+$('b-back').onclick = () => show(Math.max(0, bstep - 1));
+$('bform').addEventListener('submit', e => {
+  e.preventDefault();
+  if (bstep === 4) { closePanels(); $('bform').reset(); totals(); return; }
+  if (!valid(bstep)) return;
+  if (bstep === 3) {
+    const d = new Date();
+    $('ref').textContent = `AR-${String(d.getFullYear()).slice(2)}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}-${Math.floor(1000 + Math.random() * 9000)}`;
+    $('b-note-out').textContent = 'Preview only: requests are not sent anywhere yet.';
+  }
+  show(bstep + 1);
+});
+
+// ---------- start ----------
+addEventListener('resize', () => { if (state === 'focus') unfocus(); layout(); });
+layout();
+x = pos[0] - gap * 0.6; target = pos[0];
+draw(true);
+route();
+requestAnimationFrame(tick);
+}
