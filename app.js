@@ -84,7 +84,7 @@ function layout() {
     if (d) Object.assign(d.style, { left: w / 2 + mat + fw + 12 + 'px', top: cy + h / 2 + mat + fw - 9 + 'px' });
   });
   // bench: from a 941px-tall photo; crop starts at y 640, feet at y 897, seat 770px wide; shrink on narrow screens
-  const k941 = vh / 941, bs = Math.min(1, vw * 0.94 / (770 * k941)), foot = 897 * k941;
+  const k941 = vh / 941, bs = Math.min(1, vw * 0.94 / (770 * k941), gap * 0.86 / (770 * k941)), foot = 897 * k941;
   benchEls.forEach(el => Object.assign(el.querySelector('img').style, { width: 920 * k941 * bs + 'px', top: foot - 257 * k941 * bs + 'px', left: 0 }));
   // on phones the scroll hint moves up to sit just above the bench
   document.documentElement.style.setProperty('--hy', vw <= 760 ? foot - 242 * k941 * bs - 14 + 'px' : '');
