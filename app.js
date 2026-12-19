@@ -46,7 +46,8 @@ pieces.forEach((p, k) => {
 // one bench on the whole wall, in front of Saudade
 const BENCH_AT = [[0]];
 $('benches').innerHTML = BENCH_AT.map(() => '<div class="bench"><img src="img/bench.webp" alt="" draggable="false"></div>').join('');
-let benchHalf = 0;
+let benchHalf = 0, overBench = null;
+const hintEl = document.getElementById('hint');
 const benchEls = [...$('benches').children];
 
 function aspect(k) {
@@ -118,7 +119,7 @@ function layout() {
   // on phones the scroll hint sits low on the wall, just above the floor line
   document.documentElement.style.setProperty('--hy', vw <= 760 ? fy - vh * 0.022 + 'px' : '');
   // ...but when the bench is in view it steps up to sit just above it
-  document.documentElement.style.setProperty('--hb', vw <= 760 ? foot - 300 * k941 * bs - 4 + 'px' : '');
+  document.documentElement.style.setProperty('--hlift', vw <= 760 ? (foot - 300 * k941 * bs - 4) - (fy - vh * 0.022) + 'px' : '0px');
   benchHalf = 920 * k941 * bs / 2;
   draw(true);
 }
@@ -141,7 +142,7 @@ function draw(force) {
     el.style.transform = `translate3d(${sx.toFixed(1)}px,0,0)`;
     over = over || Math.abs(sx - vw / 2) < benchHalf + 140;
   });
-  document.body.classList.toggle('over-bench', over);
+  if (over !== overBench) { overBench = over; hintEl.classList.toggle('lift', over); } // only touch the DOM when it changes
 }
 
 // nearest work to a world position: its index and its world x near that position
