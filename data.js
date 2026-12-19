@@ -9,7 +9,7 @@ window.SITE = {
   email: "studio@alvarosenqvist.com",
   currency: "SEK",
   works: [
-    { id: "untitled-hand", title: "Untitled", year: 2026, medium: "Oil on canvas", size: "80 × 80 cm", price: 12000, status: "sold", img: "img/untitled-hand-2.jpg", frame: "wood",
+    { id: "untitled-hand", title: "Saudade", year: 2026, medium: "Oil on canvas", size: "80 × 80 cm", price: 12000, status: "sold", img: "img/untitled-hand-2.jpg", frame: "wood",
       text: "A face half hidden behind a hand, painted close and life-like in soft greys, from the curve of the ear to the smile left showing beneath the fingers." },
     { soon: true, size: "90 × 120 cm", img: "img/a3.jpg" },
     { soon: true, size: "90 × 120 cm", img: "img/a4.jpg" },
