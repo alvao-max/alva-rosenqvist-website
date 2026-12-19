@@ -298,7 +298,15 @@ function focus(k) {
   stage.style.transform = 'none';
   body.classList.add('focus');
   theme('#000000');
+  // phones: when the flight ends, hand over to a copy inside the scrolling details so it moves with the finger
+  const art = $('info-art');
+  if (vw <= 760) {
+    art.src = w.img; art.classList.toggle('wood', !!w.frame);
+    Object.assign(art.style, { left: to.left + 'px', top: to.top + 'px', width: to.width + 'px', height: to.height + 'px', padding: to.fw + 'px' });
+    clearTimeout(artT); artT = setTimeout(() => { if (state === 'focus') body.classList.add('art-in'); }, reduced ? 20 : 2250);
+  }
 }
+let artT = 0;
 
 $('x-btn').addEventListener('click', e => { e.stopPropagation(); unfocus(); });
 function unfocus() {
@@ -307,6 +315,7 @@ function unfocus() {
   const k = +stage.dataset.k, to = stageTarget(aspect(k), k);
   // keep where the details were scrolled to, then fly back from there
   const st = info.scrollTop; to.top -= st; stage.style.translate = ''; stage.style.top = to.top + 'px';
+  clearTimeout(artT); body.classList.remove('art-in');
   body.classList.add('leaving');
   body.classList.remove('focus');
   theme(THEME);
