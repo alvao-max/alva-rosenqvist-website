@@ -15,7 +15,8 @@ let vw, vh, Tw, loop, gap, pos = [], x = 0, target = 0;
 let lastInput = -1e9, snapped = true, touched = false, dragging = false, state = 'walk', cur = -1, focusAsap = false;
 
 // ---------- build the wall ----------
-track.innerHTML = W.map((w, k) => w.soon ? `
+track.innerHTML = W.map((w, k) => w.decor ? `
+  <div class="piece decor" data-k="${k}"><img class="ped" src="img/${esc(w.decor)}.png" alt="" draggable="false"></div>` : w.soon ? `
   <div class="piece soon" data-k="${k}">
     <div class="pool"></div>
     <div class="frame"><img src="${esc(w.img)}" alt="" draggable="false"><div class="soon-card"><p>Coming Soon</p><button class="btn notify" type="button">Notify me</button></div></div>
@@ -26,7 +27,9 @@ track.innerHTML = W.map((w, k) => w.soon ? `
     ${w.status === 'sold' ? '<span class="dot" title="Sold"></span>' : ''}
   </div>`).join('');
 const pieces = [...track.children];
+const still = k => W[k].soon || W[k].decor;   // spots on the wall with no close-up
 pieces.forEach((p, k) => {
+  if (W[k].decor) return;
   p.querySelector('img').addEventListener('load', layout);
   if (W[k].soon) {
     p.querySelector('.notify').addEventListener('click', () => { if (moved <= 6) notifyMe(); });
@@ -64,12 +67,13 @@ function layout() {
   document.documentElement.style.setProperty('--mat', mat + 'px');
   const maxH = vh * (vw <= 760 ? 0.44 : vh < 500 ? 0.46 : 0.38), maxW = Math.min(gap * 0.5, vw * 0.8);
   // hang every work at true relative scale, using the "W × H cm" in data.js; the largest one fills the space
-  const cm = W.map(w => { const m = /([\d.,]+)\s*[×x]\s*([\d.,]+)/.exec(w.size || ''); return m ? [parseFloat(m[1].replace(',', '.')), parseFloat(m[2].replace(',', '.'))] : null; });
+  const cm = W.map(w => { if (w.decor) return null; const m = /([\d.,]+)\s*[×x]\s*([\d.,]+)/.exec(w.size || ''); return m ? [parseFloat(m[1].replace(',', '.')), parseFloat(m[2].replace(',', '.'))] : null; });
   // the smallest work sets the scale: on phones it fills most of the width; anything that would then be too big is held to the space
   const sH = vh * (vw <= 760 ? 0.62 : 0.56), sW = Math.min(gap * 0.86, vw * 0.92);
   const smallest = Math.min(...cm.filter(Boolean).map(([cw, ch]) => Math.max(cw, ch)));
   const ppc = (vw <= 760 ? vw * 0.78 : vh * 0.56) / smallest;
   pieces.forEach((p, k) => {
+    if (W[k].decor) return;
     const a = aspect(k);
     let h = maxH, w = h * a;
     if (cm[k] && isFinite(ppc)) { w = cm[k][0] * ppc; h = cm[k][1] * ppc; const s = Math.min(1, sW / w, sH / h); w *= s; h *= s; }
@@ -84,7 +88,10 @@ function layout() {
     if (d) Object.assign(d.style, { left: w / 2 + mat + fw + 12 + 'px', top: cy + h / 2 + mat + fw - 9 + 'px' });
   });
   // bench: from a 941px-tall photo; crop starts at y 640, feet at y 897, seat 770px wide; shrink on narrow screens
-  const k941 = vh / 941, bs = Math.min(1, vw * 0.94 / (770 * k941)), foot = 897 * k941;
+  const k941 = vh / 941, bs = Math.min(0.9, vw * 0.94 / (770 * k941)), foot = 897 * k941;
+  // flowers on a plinth (cut from a 941px-tall photo: crop 270×516 from y 425, base at y 887)
+  const ps = Math.min(1, bs * 1.4);
+  pieces.forEach((p, k) => { if (W[k].decor) Object.assign(p.querySelector('img').style, { width: 270 * k941 * ps + 'px', top: 887 * k941 - 462 * k941 * ps + 'px' }); });
   benchEls.forEach(el => Object.assign(el.querySelector('img').style, { width: 920 * k941 * bs + 'px', top: foot - 257 * k941 * bs + 'px', left: 0 }));
   // on phones the scroll hint moves up to sit just above the bench
   document.documentElement.style.setProperty('--hy', vw <= 760 ? foot - 242 * k941 * bs - 14 + 'px' : '');
@@ -154,7 +161,7 @@ function tick(t) {
     // only settle onto a painting when the visitor stopped close to one, as a gentle glide
     if (!dragging && !coast && !snapped && t - lastInput > 450 && Math.abs(target - x) < 1 && nearest(target).d < gap * 0.22) { target = nearest(target).wx; snapped = true; }
     if (touched && snapped && !dragging && Math.abs(target - x) < 0.8 && (focusAsap || t - lastInput > 1100) && !body.classList.contains('panel')) {
-      focusAsap = false; touched = false; if (!W[nearest(x).k].soon) focus(nearest(x).k);
+      focusAsap = false; touched = false; if (!still(nearest(x).k)) focus(nearest(x).k);
     }
   }
   draw();
@@ -248,7 +255,7 @@ function edges() {
 }
 
 function focus(k) {
-  if (state !== 'walk' || W[k].soon) return;
+  if (state !== 'walk' || still(k)) return;
   state = 'focus';
   fillInfo(k);
   const w = W[k], from = rectOf(k), to = stageTarget(aspect(k), k);
