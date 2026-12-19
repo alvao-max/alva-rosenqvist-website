@@ -375,16 +375,21 @@ function renderCart() {
 
 // ---------- panels ----------
 const panels = { about: $('p-about'), contact: $('p-contact'), buy: $('p-buy'), notify: $('p-notify'), cart: $('p-cart') };
+let closeT = 0;
 function openPanel(name) {
-  Object.entries(panels).forEach(([n, p]) => { p.hidden = n !== name; });
+  clearTimeout(closeT);
+  Object.entries(panels).forEach(([n, p]) => { p.classList.remove('closing'); p.hidden = n !== name; });
   body.classList.add('panel');
   panels[name].scrollTop = 0;
   if (name === 'about' || name === 'contact') history.replaceState(null, '', '#' + name);
   setTimeout(() => panels[name].querySelector('.close').focus({ preventScroll: true }), 50);
 }
 function closePanels() {
-  Object.values(panels).forEach(p => { p.hidden = true; });
-  body.classList.remove('panel');
+  // fade the open panel out, then hide it
+  const open = Object.values(panels).filter(p => !p.hidden);
+  open.forEach(p => p.classList.add('closing'));
+  clearTimeout(closeT);
+  closeT = setTimeout(() => { Object.values(panels).forEach(p => { p.hidden = true; p.classList.remove('closing'); }); body.classList.remove('panel'); }, open.length && !reduced ? 450 : 0);
   if (location.hash) history.replaceState(null, '', location.pathname + location.search);
 }
 document.querySelectorAll('[data-close]').forEach(b => b.onclick = closePanels);

@@ -32,7 +32,7 @@ nav a:first-child{display:none}
 /* the room fills the full screen height, also behind phone browser bars */
 #lvh{position:fixed;top:0;left:0;width:0;height:100vh;height:100lvh;visibility:hidden;pointer-events:none}
 #room{position:absolute;top:0;left:0;right:0;height:100vh;height:100lvh;overflow:hidden;background:#1a0f08}
-#wall{position:absolute;inset:0;background:url(img/wall.jpg?v=202612192133) repeat-x 0 0/auto 100%;will-change:background-position}
+#wall{position:absolute;inset:0;background:url(img/wall.jpg?v=202612192136) repeat-x 0 0/auto 100%;will-change:background-position}
 #track{position:absolute;inset:0}
 /* the velvet bench in front of each real work (cut from a photo with its own floor shadow) */
 #benches{position:absolute;inset:0;pointer-events:none;transition:opacity 1s}
@@ -64,7 +64,7 @@ body.leaving #benches{opacity:1;transition-duration:.6s}
 .soon-card .notify:hover{background:#ffffff1a}
 
 /* wood frame, for works with frame: "wood" in data.js */
-.piece .frame.wood,#stage.wood,#b-img.wood{background:#2a170c url(img/walnut.jpg?v=202612192133) 0 0/256px auto;box-shadow:inset 0 0 0 1px #ffffff14,0 34px 46px -14px #000d,0 12px 22px -8px #0009,1px 1px 0 #2a170b}
+.piece .frame.wood,#stage.wood,#b-img.wood{background:#2a170c url(img/walnut.jpg?v=202612192136) 0 0/256px auto;box-shadow:inset 0 0 0 1px #ffffff14,0 34px 46px -14px #000d,0 12px 22px -8px #0009,1px 1px 0 #2a170b}
 .piece .frame.wood::after{inset:var(--fw,0);box-shadow:inset 0 0 0 1px #0008,inset 2px 2px 6px #000a}
 #b-img.wood{padding:10px}
 
@@ -244,6 +244,30 @@ body.focus #menu-btn{display:none}
 
 /* phones: once the close-up has opened, a still copy of the painting scrolls natively with the details (no lag) */
 #info-art{display:none;position:absolute;box-sizing:border-box;object-fit:cover;box-shadow:0 50px 90px -20px #000;pointer-events:none}
-#info-art.wood{background:#2a170c url(img/walnut.jpg?v=202612192133) 0 0/256px auto}
+#info-art.wood{background:#2a170c url(img/walnut.jpg?v=202612192136) 0 0/256px auto}
 body.art-in #info-art{display:block}
 body.art-in #stage{visibility:hidden}
+
+/* About: the room dims behind it, the portrait unveils upward, the words rise in one after another */
+#p-about{animation:aboutIn .9s ease both}
+@keyframes aboutIn{from{background-color:#0d090600;backdrop-filter:blur(0)}to{background-color:#0d0906;backdrop-filter:blur(14px)}}
+#p-about .portrait{padding:clamp(6px,.7vw,10px);background:#2a170c url(img/walnut.jpg?v=202612192136) 0 0/256px auto;box-shadow:0 50px 90px -24px #000,0 0 140px #ffffff0d;animation:unveil 1.5s cubic-bezier(.2,.7,.1,1) .2s both;overflow:hidden}
+#p-about .portrait img{animation:settle 2.6s cubic-bezier(.2,.7,.1,1) .2s both}
+@keyframes unveil{from{clip-path:inset(100% 0 0 0);transform:translateY(40px)}to{clip-path:inset(0);transform:none}}
+@keyframes settle{from{transform:scale(1.14)}to{transform:none}}
+#p-about .about>div:last-child>*{animation:rise 1s cubic-bezier(.2,.7,.1,1) both}
+#p-about .about>div:last-child>:nth-child(1){animation-delay:.5s}
+#p-about .about>div:last-child>:nth-child(2){animation-delay:.68s}
+#p-about .about>div:last-child>:nth-child(3){animation-delay:.82s}
+#p-about .about>div:last-child>:nth-child(4){animation-delay:.96s}
+#p-about .about>div:last-child>:nth-child(5){animation-delay:1.1s}
+#p-about .about>div:last-child>:nth-child(6){animation-delay:1.24s}
+@keyframes rise{from{opacity:0;transform:translateY(22px);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+#p-about h2{animation-name:rise,track!important;animation-duration:1s,1.8s!important;animation-timing-function:cubic-bezier(.2,.7,.1,1)!important}
+@keyframes track{from{letter-spacing:.3em}}
+#p-about h2::after{content:"";display:block;width:72px;height:1px;background:#fff;margin-top:22px;transform-origin:left;animation:draw 1.2s cubic-bezier(.2,.7,.1,1) 1s both}
+@keyframes draw{from{transform:scaleX(0)}}
+.panel.closing{animation:panelOut .45s ease both!important}
+.panel.closing *{animation:none!important}
+@keyframes panelOut{to{opacity:0;transform:scale(.985)}}
+@media (prefers-reduced-motion:reduce){#p-about,#p-about *{animation-duration:.01s!important;animation-delay:0s!important}}
