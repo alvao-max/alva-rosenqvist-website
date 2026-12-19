@@ -376,6 +376,8 @@ function renderCart() {
 // ---------- panels ----------
 const panels = { about: $('p-about'), contact: $('p-contact'), buy: $('p-buy'), notify: $('p-notify'), cart: $('p-cart') };
 let closeT = 0;
+// mirror the page state onto <html> (cheaper than a :has() rule, which restyles the whole page)
+new MutationObserver(() => { const h = document.documentElement.classList; h.toggle('is-focus', body.classList.contains('focus')); h.toggle('is-panel', body.classList.contains('panel')); }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
 function openPanel(name) {
   clearTimeout(closeT);
   Object.entries(panels).forEach(([n, p]) => { p.classList.remove('closing'); p.hidden = n !== name; });
