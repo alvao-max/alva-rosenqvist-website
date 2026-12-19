@@ -4,7 +4,7 @@ const $ = id => document.getElementById(id);
 const body = document.body, room = $('room'), wall = $('wall'), track = $('track'), stage = $('stage');
 
 // wall tile geometry (img/wall.jpg is 2079 × 941; spotlights sit at these fractions of its width; floor starts at y 836)
-const FRAME = 0.045; // wood frame width, as a share of the painting's shorter side
+const FRAME = 0.015; // wood frame width, as a share of the painting's shorter side
 const TILE_AR = 2079 / 941, LIGHTS = [192 / 1155, 582 / 1155, 962 / 1155], FLOOR = 836 / 941;
 
 const fmt = n => S.currency + ' ' + Math.round(n).toLocaleString('sv-SE').replace(/\u00a0/g, ' ');
@@ -62,7 +62,7 @@ function layout() {
     else if (w > maxW) { w = maxW; h = w / a; }
     const cy = vh * 0.45;
     const f = p.querySelector('.frame');
-    const fw = W[k].frame ? Math.round(Math.min(w, h) * FRAME) : 0;
+    const fw = W[k].frame ? Math.max(2, Math.round(Math.min(w, h) * FRAME)) : 0;
     f.classList.toggle('wood', !!W[k].frame); f.style.setProperty('--fw', fw + 'px');
     Object.assign(f.style, { width: w + 2 * (mat + fw) + 'px', height: h + 2 * (mat + fw) + 'px', padding: fw + 'px', top: cy + 'px', left: 0 });
     Object.assign(p.querySelector('.pool').style, { width: w * 1.9 + 'px', height: vh * 0.09 + 'px', top: fy + vh * 0.05 + 'px', left: 0 });
