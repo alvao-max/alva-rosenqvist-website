@@ -2,7 +2,7 @@
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html,body{height:100%}
-body{margin:0;background:#d3a980;color:var(--ink);font:16px/1.55 var(--sans);font-weight:300;overflow:hidden;overscroll-behavior:none;touch-action:none}
+body{margin:0;background:#ddb287;color:var(--ink);font:16px/1.55 var(--sans);font-weight:300;overflow:hidden;overscroll-behavior:none;touch-action:none}
 button,input,select,textarea{font:inherit;color:inherit}
 a{color:inherit;text-decoration:none}
 
@@ -35,7 +35,9 @@ nav a:first-child{display:none}
 #track{position:absolute;inset:0}
 .shade{position:absolute;inset:0;pointer-events:none}
 .ceiling{background:linear-gradient(#000c 0,#0006 6%,#0000 22%)}
-.sides{background:radial-gradient(130% 100% at 50% 40%,#0000 55%,#000a 100%)}
+.sides{bottom:auto;height:var(--fy);background:radial-gradient(130% 110% at 50% 40%,#0000 55%,#000a 100%)}
+/* flat floor that runs on past the bottom of the screen, behind phone browser bars, in the page's own colour */
+#floor{position:fixed;left:0;right:0;top:var(--fy);height:200vh;pointer-events:none;background:linear-gradient(#a87e55 0,#cfa277 1.2vh,#dab084 5vh,#ddb287 10vh)}
 
 .piece{position:absolute;top:0;left:0;will-change:transform}
 .piece .frame{position:absolute;transform:translate(-50%,-50%);padding:var(--mat);background:#f4efe7;box-shadow:0 0 0 3px #1b120b,0 2px 0 3px #3a2414,0 34px 46px -14px #000d,0 12px 22px -8px #0009;cursor:pointer;border:0;display:block}
@@ -77,7 +79,7 @@ body.focus.leaving #info{transition-delay:0s;transition-duration:.35s}
 #hint{position:fixed;z-index:20;left:50%;top:calc(var(--fy) - 3.5vh);transform:translate(-50%,-100%);display:flex;align-items:center;gap:18px;color:#fff;pointer-events:none;white-space:nowrap;animation:breathe 3.2s ease-in-out infinite;transition:opacity .6s}
 #hint .tip{font:400 15px/1 var(--sans);text-transform:uppercase;letter-spacing:.06em;padding-top:2px}
 #hint .arr{width:46px;height:12px}
-@keyframes breathe{0%,100%{opacity:.25}50%{opacity:1}}
+@keyframes breathe{0%,100%{opacity:.55}50%{opacity:1}}
 body.focus #hint,body.panel #hint{animation:none;opacity:0}
 
 body.focus body.leaving .piece .frame{cursor:zoom-in}
