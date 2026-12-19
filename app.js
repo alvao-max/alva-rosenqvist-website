@@ -145,6 +145,7 @@ function input(delta) {
 
 addEventListener('wheel', e => {
   if (body.classList.contains('panel')) return;
+  if (state === 'focus' && vw <= 760 && info.contains(e.target)) return; // let the close-up details scroll
   e.preventDefault();
   const m = e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? vh : 1;
   input((Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY) * m * 0.9);
@@ -188,10 +189,17 @@ function stageTarget(a, k) {
   const mat = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--mat'));
   const mobile = vw <= 760;
   // on narrow screens the work sits in the space between the header and the info text
-  const top = 72, bottom = mobile ? vh - 22 - $('info').offsetHeight - 24 : vh;
-  const cx = mobile ? vw / 2 : vw * 0.36, cy = mobile ? (top + bottom) / 2 : vh / 2;
-  let h = mobile ? Math.max(80, bottom - top - 2 * mat) : vh * (vh < 500 ? 0.78 : 0.72), w = h * a;
-  const mw = mobile ? vw * 0.86 : vw * 0.5;
+  if (mobile) {
+    // phones: the painting as large as the width allows, near the top; the details start below it and scroll
+    let w = vw * 0.9, h = w / a;
+    const mh = innerHeight * 0.66; if (h > mh) { h = mh; w = h * a; }
+    const fw = W[k].frame ? Math.min(w, h) * FRAME : 0, m = mat + fw, top = 76;
+    $('info').style.setProperty('--info-top', top + h + 2 * m + 28 + 'px');
+    return { left: vw / 2 - w / 2 - m, top, width: w + 2 * m, height: h + 2 * m, fw };
+  }
+  const cx = vw * 0.36, cy = vh / 2;
+  let h = vh * (vh < 500 ? 0.78 : 0.72), w = h * a;
+  const mw = vw * 0.5;
   if (w > mw) { w = mw; h = w / a; }
   const fw = W[k].frame ? Math.min(w, h) * FRAME : 0, m = mat + fw;
   return { left: cx - w / 2 - m, top: cy - h / 2 - m, width: w + 2 * m, height: h + 2 * m, fw };
@@ -199,6 +207,10 @@ function stageTarget(a, k) {
 function place(from, to) {
   return `translate(${from.left - to.left}px,${from.top - to.top}px) scale(${from.width / to.width},${from.height / to.height})`;
 }
+
+// browser bar colour on phones
+const themeMeta = document.querySelector('meta[name=theme-color]'), THEME = themeMeta ? themeMeta.content : '';
+function theme(c) { if (themeMeta) themeMeta.content = c; }
 
 function focus(k) {
   if (state !== 'walk') return;
@@ -214,25 +226,33 @@ function focus(k) {
   stage.style.transition = `transform ${reduced ? 0.01 : 2.2}s cubic-bezier(.25,.6,.15,1)`;
   stage.style.transform = 'none';
   body.classList.add('focus');
+  theme('#000000');
 }
 
 function unfocus() {
   if (state !== 'focus') return;
   state = 'leaving';
   const k = +stage.dataset.k, to = stageTarget(aspect(k), k);
+  // keep where the details were scrolled to, then fly back from there
+  const st = info.scrollTop; to.top -= st; stage.style.translate = ''; stage.style.top = to.top + 'px';
   body.classList.add('leaving');
   body.classList.remove('focus');
+  theme(THEME);
   stage.style.transition = `transform ${reduced ? 0.01 : 0.75}s cubic-bezier(.4,0,.2,1)`;
   stage.style.transform = place(rectOf(k), to);
   setTimeout(() => {
     stage.classList.remove('on'); pieces[k].classList.remove('away');
-    body.classList.remove('leaving'); state = 'walk'; lastInput = performance.now();
+    body.classList.remove('leaving'); state = 'walk'; lastInput = performance.now(); info.scrollTop = 0;
   }, reduced ? 20 : 760);
 }
 // clicking beside the work (or Esc) leaves you on the wall; click a work to bring it forward again
 function closeFocus() { touched = false; focusAsap = false; unfocus(); }
 $('dim').addEventListener('click', closeFocus);
 stage.addEventListener('click', closeFocus);
+// phones: the details panel covers the screen; scrolling it carries the painting up with it, tapping its empty space closes
+const info = $('info');
+info.addEventListener('scroll', () => { if (state === 'focus') stage.style.translate = `0 ${-info.scrollTop}px`; });
+info.addEventListener('click', e => { if (e.target === info) closeFocus(); });
 
 function fillInfo(k) {
   const w = W[k];
