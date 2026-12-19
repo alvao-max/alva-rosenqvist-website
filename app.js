@@ -96,7 +96,10 @@ function layout() {
   const ps = Math.min(1, bs * 1.4);
   // each stand is a 270px-wide cutout; FOOT is the row of its base in the cutout
   const FOOT = { 'calla-stand': 547, 'cream-stand': 462 };
-  pieces.forEach((p, k) => { if (W[k].decor) wid[k] = 140 * k941 * ps; }); // the stand itself, not the flowers' full spread
+  // visible left and right edge (flowers included) of each 270px-wide stand cutout
+  const SPAN = { 'calla-stand': [20, 242], 'cream-stand': [63, 187] };
+  pieces.forEach((p, k) => { if (!W[k].decor) return; const [l, r] = SPAN[W[k].decor] || [0, 270];
+    wid[k] = (r - l) * k941 * ps; p.querySelector('img').style.marginLeft = (135 - (l + r) / 2) * k941 * ps + 'px'; });
   // the same stretch of bare wall between every pair of neighbours, all the way round the loop
   const G = (loop - wid.reduce((t, v) => t + v, 0)) / N;
   pos = [LIGHTS[0] * Tw];
