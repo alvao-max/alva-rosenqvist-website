@@ -210,7 +210,14 @@ function place(from, to) {
 
 // browser bar colour on phones
 const themeMeta = document.querySelector('meta[name=theme-color]'), THEME = themeMeta ? themeMeta.content : '';
-function theme(c) { if (themeMeta) themeMeta.content = c; }
+function theme(c) { if (themeMeta) themeMeta.content = c; edges(); }
+// iPhone Safari (iOS 26) tints its bars from fixed strips at the screen edges, but only re-reads them
+// when such an element appears, so swap in fresh strips now and again once the fades have finished
+let edgeT = 0;
+function edges() {
+  const swap = () => ['edge-top', 'edge-bottom'].forEach(id => { const e = $(id); if (e) e.replaceWith(e.cloneNode(false)); });
+  swap(); clearTimeout(edgeT); edgeT = setTimeout(swap, 1300);
+}
 
 function focus(k) {
   if (state !== 'walk') return;
