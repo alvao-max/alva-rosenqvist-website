@@ -43,8 +43,8 @@ pieces.forEach((p, k) => {
 });
 
 
-// a bench in front of every third spot along the wall
-const BENCH_AT = W.map((w, k) => [k]).filter(([k]) => k % 3 === 0);
+// one bench on the whole wall, in front of Saudade
+const BENCH_AT = [[0]];
 $('benches').innerHTML = BENCH_AT.map(() => '<div class="bench"><img src="img/bench.png" alt="" draggable="false"></div>').join('');
 const benchEls = [...$('benches').children];
 
