@@ -43,8 +43,8 @@ pieces.forEach((p, k) => {
 });
 
 
-// a bench in front of every fourth canvas along the wall
-const BENCH_AT = W.map((w, k) => [k]).filter(([k]) => k % 4 === 0);
+// a bench in front of every third spot along the wall
+const BENCH_AT = W.map((w, k) => [k]).filter(([k]) => k % 3 === 0);
 $('benches').innerHTML = BENCH_AT.map(() => '<div class="bench"><img src="img/bench.png" alt="" draggable="false"></div>').join('');
 const benchEls = [...$('benches').children];
 
@@ -396,6 +396,7 @@ document.querySelectorAll('.addr').forEach(el => el.textContent = S.email);
 let bstep = 0;
 $('i-buy').onclick = () => {
   const w = W[+stage.dataset.k];
+  if (!w || !w.price) return;
   if (!inCart(w.id)) { cart.push(w.id); saveCart(); $('i-buy').textContent = 'In your cart · View'; }
   renderCart(); openPanel('cart');
 };
