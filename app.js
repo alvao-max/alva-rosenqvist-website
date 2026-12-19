@@ -4,6 +4,7 @@ const $ = id => document.getElementById(id);
 const body = document.body, room = $('room'), wall = $('wall'), track = $('track'), stage = $('stage');
 
 // wall tile geometry (img/wall.jpg is 2079 × 941; spotlights sit at these fractions of its width; floor starts at y 836)
+const FRAME = 0.045; // wood frame width, as a share of the painting's shorter side
 const TILE_AR = 2079 / 941, LIGHTS = [192 / 1155, 582 / 1155, 962 / 1155], FLOOR = 836 / 941;
 
 const fmt = n => S.currency + ' ' + Math.round(n).toLocaleString('sv-SE').replace(/\u00a0/g, ' ');
@@ -54,7 +55,9 @@ function layout() {
     if (w > maxW) { w = maxW; h = w / a; }
     const cy = vh * 0.45;
     const f = p.querySelector('.frame');
-    Object.assign(f.style, { width: w + 2 * mat + 'px', height: h + 2 * mat + 'px', top: cy + 'px', left: 0 });
+    const fw = W[k].frame ? Math.round(Math.min(w, h) * FRAME) : 0;
+    f.classList.toggle('wood', !!W[k].frame); f.style.setProperty('--fw', fw + 'px');
+    Object.assign(f.style, { width: w + 2 * (mat + fw) + 'px', height: h + 2 * (mat + fw) + 'px', padding: fw + 'px', top: cy + 'px', left: 0 });
     Object.assign(p.querySelector('.pool').style, { width: w * 1.9 + 'px', height: vh * 0.09 + 'px', top: fy + vh * 0.05 + 'px', left: 0 });
     const d = p.querySelector('.dot');
     if (d) Object.assign(d.style, { left: w / 2 + mat + 14 + 'px', top: cy + h / 2 - 4 + 'px' });
@@ -160,7 +163,7 @@ addEventListener('keydown', e => {
 // ---------- focus: the work comes forward ----------
 const statusLabel = { available: 'Available', reserved: 'Reserved', sold: 'Sold' };
 function rectOf(k) { return pieces[k].querySelector('.frame').getBoundingClientRect(); }
-function stageTarget(a) {
+function stageTarget(a, k) {
   const mat = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--mat'));
   const mobile = vw <= 760;
   // on narrow screens the work sits in the space between the header and the info text
@@ -169,7 +172,8 @@ function stageTarget(a) {
   let h = mobile ? Math.max(80, bottom - top - 2 * mat) : vh * (vh < 500 ? 0.78 : 0.72), w = h * a;
   const mw = mobile ? vw * 0.86 : vw * 0.5;
   if (w > mw) { w = mw; h = w / a; }
-  return { left: cx - w / 2 - mat, top: cy - h / 2 - mat, width: w + 2 * mat, height: h + 2 * mat };
+  const fw = W[k].frame ? Math.min(w, h) * FRAME : 0, m = mat + fw;
+  return { left: cx - w / 2 - m, top: cy - h / 2 - m, width: w + 2 * m, height: h + 2 * m, fw };
 }
 function place(from, to) {
   return `translate(${from.left - to.left}px,${from.top - to.top}px) scale(${from.width / to.width},${from.height / to.height})`;
@@ -179,7 +183,8 @@ function focus(k) {
   if (state !== 'walk') return;
   state = 'focus';
   fillInfo(k);
-  const w = W[k], from = rectOf(k), to = stageTarget(aspect(k));
+  const w = W[k], from = rectOf(k), to = stageTarget(aspect(k), k);
+  stage.classList.toggle('wood', !!w.frame); stage.style.padding = to.fw + 'px';
   stage.src = w.img; stage.alt = w.title; stage.dataset.k = k;
   Object.assign(stage.style, { left: to.left + 'px', top: to.top + 'px', width: to.width + 'px', height: to.height + 'px', transition: 'none', transform: place(from, to) });
   stage.classList.add('on');
@@ -193,7 +198,7 @@ function focus(k) {
 function unfocus() {
   if (state !== 'focus') return;
   state = 'leaving';
-  const k = +stage.dataset.k, to = stageTarget(aspect(k));
+  const k = +stage.dataset.k, to = stageTarget(aspect(k), k);
   body.classList.add('leaving');
   body.classList.remove('focus');
   stage.style.transition = `transform ${reduced ? 0.01 : 0.75}s cubic-bezier(.4,0,.2,1)`;
@@ -272,7 +277,7 @@ let bk = 0, bstep = 0;
 $('i-buy').onclick = () => openBuy(+stage.dataset.k);
 function openBuy(k) {
   bk = k; const w = W[k];
-  $('b-img').src = w.img; $('b-img').alt = w.title;
+  $('b-img').src = w.img; $('b-img').alt = w.title; $('b-img').classList.toggle('wood', !!w.frame);
   $('b-title').textContent = w.title;
   $('b-spec').textContent = `${w.year} · ${w.medium} · ${w.size}`;
   $('b-price').textContent = fmt(w.price);
