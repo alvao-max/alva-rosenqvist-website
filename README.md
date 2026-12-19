@@ -7,3 +7,7 @@ A static site: one endless walnut gallery wall you walk along by scrolling. Paus
 - `index.html`, `style.css`, `app.js` – page, styles and behaviour. No build step.
 
 Served with GitHub Pages from the `main` branch.
+
+## Cache-busting
+`index.html` and `style.css` load files with `?v=YYYYMMDDHHMM`. Bump that value on every release so phones don't keep old copies:
+`V=$(date -u +%Y%m%d%H%M); sed -i "s/?v=[0-9]*/?v=$V/g" index.html style.css`
