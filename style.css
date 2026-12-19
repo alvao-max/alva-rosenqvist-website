@@ -40,7 +40,7 @@ nav a:first-child{display:none}
 #floor{position:fixed;left:0;right:0;top:var(--fy);height:200vh;pointer-events:none;background:linear-gradient(#a87e55 0,#cfa277 1.2vh,#dab084 5vh,#ddb287 10vh)}
 
 .piece{position:absolute;top:0;left:0;will-change:transform}
-.piece .frame{position:absolute;transform:translate(-50%,-50%);padding:var(--mat);background:#f4efe7;box-shadow:0 0 0 3px #1b120b,0 2px 0 3px #3a2414,0 34px 46px -14px #000d,0 12px 22px -8px #0009;cursor:pointer;border:0;display:block}
+.piece .frame{position:absolute;transform:translate(-50%,-50%);padding:0;background:none;box-shadow:0 34px 46px -14px #000d,0 12px 22px -8px #0009,2px 0 0 #0004,0 2px 0 #0005;cursor:pointer;border:0;display:block}
 .piece .frame img{display:block;width:100%;height:100%;object-fit:cover}
 /* spotlight falls from above onto the painting */
 .piece .frame::after{content:"";position:absolute;inset:0;background:linear-gradient(#ffd9a033,#0000 40%,#0000003a);mix-blend-mode:soft-light;pointer-events:none}
@@ -52,7 +52,7 @@ nav a:first-child{display:none}
 /* focus mode */
 #dim{position:fixed;inset:0;z-index:10;pointer-events:none;opacity:0;transition:opacity 1.6s ease;background:radial-gradient(60% 75% at 36% 50%,#0000008c,#000000e6 70%,#000 100%),linear-gradient(90deg,#0000 30%,#000c 75%)}
 body.focus #dim{opacity:1;pointer-events:auto}
-#stage{position:fixed;z-index:12;left:0;top:0;transform-origin:0 0;display:none;padding:var(--mat,12px);background:#f4efe7;box-shadow:0 0 0 3px #1b120b,0 50px 90px -20px #000,0 0 120px #ffffff12;cursor:zoom-out;object-fit:cover}
+#stage{position:fixed;z-index:12;left:0;top:0;transform-origin:0 0;display:none;padding:0;background:none;box-shadow:0 50px 90px -20px #000,0 0 120px #ffffff12;cursor:zoom-out;object-fit:cover}
 #stage.on{display:block}
 #info{position:fixed;z-index:14;right:clamp(20px,6vw,96px);top:50%;width:min(400px,36vw);transform:translate(24px,-50%);opacity:0;pointer-events:none;transition:opacity .9s ease .7s,transform 1.2s cubic-bezier(.2,.7,.1,1) .6s}
 body.focus #info{opacity:1;transform:translate(0,-50%);pointer-events:auto}
@@ -94,7 +94,7 @@ body.focus body.leaving .piece .frame{cursor:zoom-in}
 .panel p{max-width:64ch}
 .sample,.note{font-size:13px;color:var(--mute)}
 .about,.contact{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(28px,5vw,72px);align-items:start}
-.portrait{aspect-ratio:4/5;padding:14px;background:#f4efe7;box-shadow:0 40px 70px -20px #000}
+.portrait{aspect-ratio:4/5;box-shadow:0 40px 70px -20px #000}
 .portrait img{width:100%;height:100%;object-fit:cover;display:block}
 .addr{font:400 26px/1.2 var(--serif);color:var(--gold);overflow-wrap:anywhere}
 @media(max-width:760px){.about,.contact{grid-template-columns:minmax(0,1fr)}.portrait{max-width:340px}}
@@ -110,7 +110,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--gold);width:18px;heigh
 /* acquisition */
 .buy{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(28px,5vw,80px)}
 .summary{position:sticky;top:0;align-self:start}
-.sframe{padding:12px;background:#f4efe7;box-shadow:0 40px 70px -24px #000;margin-bottom:22px}
+.sframe{box-shadow:0 40px 70px -24px #000;margin-bottom:22px}
 .sframe img{display:block;width:100%;max-height:46vh;object-fit:cover}
 .summary h3{font:400 34px/1.05 var(--serif);margin:0 0 4px}
 .summary .spec{color:var(--mute);margin:0 0 20px;font-size:15px}

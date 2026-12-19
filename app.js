@@ -45,7 +45,7 @@ function layout() {
   if (oldTw) { x *= Tw / oldTw; target *= Tw / oldTw; }
   const fy = FLOOR * vh;
   document.documentElement.style.setProperty('--fy', fy + 'px');
-  const mat = Math.max(6, vh * 0.012);
+  const mat = 0; // bare canvas, no mount
   document.documentElement.style.setProperty('--mat', mat + 'px');
   const maxH = vh * (vw <= 760 ? 0.44 : vh < 500 ? 0.46 : 0.38), maxW = Math.min(gap * 0.5, vw * 0.8);
   pieces.forEach((p, k) => {
