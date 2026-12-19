@@ -49,10 +49,15 @@ function layout() {
   const mat = 0; // bare canvas, no mount
   document.documentElement.style.setProperty('--mat', mat + 'px');
   const maxH = vh * (vw <= 760 ? 0.44 : vh < 500 ? 0.46 : 0.38), maxW = Math.min(gap * 0.5, vw * 0.8);
+  // hang every work at true relative scale, using the "W × H cm" in data.js; the largest one fills the space
+  const cm = W.map(w => { const m = /([\d.,]+)\s*[×x]\s*([\d.,]+)/.exec(w.size || ''); return m ? [parseFloat(m[1].replace(',', '.')), parseFloat(m[2].replace(',', '.'))] : null; });
+  const sH = vh * 0.5, sW = Math.min(gap * 0.72, vw * 0.86);
+  const ppc = Math.min(...cm.filter(Boolean).map(([cw, ch]) => Math.min(sW / cw, sH / ch)));
   pieces.forEach((p, k) => {
     const a = aspect(k);
     let h = maxH, w = h * a;
-    if (w > maxW) { w = maxW; h = w / a; }
+    if (cm[k] && isFinite(ppc)) { w = cm[k][0] * ppc; h = cm[k][1] * ppc; }
+    else if (w > maxW) { w = maxW; h = w / a; }
     const cy = vh * 0.45;
     const f = p.querySelector('.frame');
     const fw = W[k].frame ? Math.round(Math.min(w, h) * FRAME) : 0;
@@ -106,11 +111,22 @@ let prevT = performance.now();
 function tick(t) {
   const dt = Math.min(64, t - prevT); prevT = t;
   if (state === 'walk') {
-    const rate = reduced ? 0.35 : (snapped ? 0.032 : 0.06);
-    const ease = 1 - Math.pow(1 - rate, dt / 16.7);
-    x += (target - x) * ease;
-    if (Math.abs(target - x) < 0.05) x = target;
-    if (!dragging && !snapped && t - lastInput > 450 && Math.abs(target - x) < gap * 0.25) { target = nearest(target).wx; snapped = true; }
+    if (dragging) {
+      x = target; // touch: the wall follows the finger exactly
+    } else if (Math.abs(coast) > 0.02) {
+      // touch release: glide on with momentum that slowly dies away
+      target += coast * dt; x = target;
+      coast *= Math.pow(0.955, dt / 16.7);
+      lastInput = t; snapped = false;
+    } else {
+      coast = 0;
+      const rate = reduced ? 0.35 : (snapped ? 0.032 : 0.06);
+      const ease = 1 - Math.pow(1 - rate, dt / 16.7);
+      x += (target - x) * ease;
+      if (Math.abs(target - x) < 0.05) x = target;
+    }
+    // only settle onto a painting when the visitor stopped close to one, as a gentle glide
+    if (!dragging && !coast && !snapped && t - lastInput > 450 && Math.abs(target - x) < 1 && nearest(target).d < gap * 0.22) { target = nearest(target).wx; snapped = true; }
     if (touched && snapped && !dragging && Math.abs(target - x) < 0.8 && (focusAsap || t - lastInput > 1100) && !body.classList.contains('panel')) {
       focusAsap = false; touched = false; focus(nearest(x).k);
     }
@@ -132,22 +148,25 @@ addEventListener('wheel', e => {
   input((Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY) * m * 0.9);
 }, { passive: false });
 
-let px, py, vel = 0, lt = 0, moved = 0;
+let px, py, vel = 0, lt = 0, moved = 0, coast = 0;
 room.addEventListener('pointerdown', e => {
   if (e.button) return;
-  dragging = true; px = e.clientX; py = e.clientY; vel = 0; moved = 0; lt = performance.now();
+  dragging = true; px = e.clientX; py = e.clientY; vel = 0; moved = 0; coast = 0; lt = performance.now();
 });
 addEventListener('pointermove', e => {
   if (!dragging) return;
   const dx = e.clientX - px, dy = e.clientY - py; px = e.clientX; py = e.clientY;
-  const d = -(Math.abs(dx) > Math.abs(dy) ? dx : dy) * 1.15;
+  const d = -(Math.abs(dx) > Math.abs(dy) ? dx : dy) * 1.1;
   moved += Math.abs(d);
-  if (moved > 6) { input(d); const now = performance.now(); vel = d / Math.max(8, now - lt); lt = now; }
+  const now = performance.now();
+  if (moved > 6) { input(d); vel = vel * 0.7 + 0.3 * (d / Math.max(8, now - lt)); }
+  lt = now;
 });
 addEventListener('pointerup', () => {
   if (!dragging) return;
   dragging = false;
-  if (moved > 6 && state === 'walk') { target += vel * 260; lastInput = performance.now(); snapped = false; }
+  if (performance.now() - lt > 90) vel = 0; // finger rested before lifting: no glide
+  if (moved > 6 && state === 'walk') { coast = Math.max(-3, Math.min(3, vel)); lastInput = performance.now(); snapped = false; }
 });
 addEventListener('pointercancel', () => { dragging = false; });
 
