@@ -39,12 +39,6 @@ pieces.forEach((p, k) => {
   });
 });
 
-// gallery furniture: a bench in front of every real work, flowers on a wooden cube between two spots on every wall section
-const PROPS = [];
-W.forEach((w, k) => { if (!w.soon) PROPS.push({ kind: 'bench', at: Math.floor(k / 3) + LIGHTS[k % 3] }); });
-for (let t = 0; t < Math.ceil(N / 3); t++) PROPS.push({ kind: 'flowers', at: t + (LIGHTS[1] + LIGHTS[2]) / 2 });
-$('props').innerHTML = PROPS.map(p => `<div class="prop ${p.kind}"><div class="shadow"></div><img src="img/${p.kind}.svg" alt="" draggable="false"></div>`).join('');
-const propEls = [...$('props').children];
 
 function aspect(k) {
   const im = pieces[k].querySelector('img');
@@ -70,7 +64,6 @@ function layout() {
   const sH = vh * (vw <= 760 ? 0.62 : 0.6), sW = Math.min(gap * 0.86, vw * 0.92);
   const smallest = Math.min(...cm.filter(Boolean).map(([cw, ch]) => Math.max(cw, ch)));
   const ppc = (vw <= 760 ? vw * 0.78 : vh * 0.56) / smallest;
-  let artBottom = 0;
   pieces.forEach((p, k) => {
     const a = aspect(k);
     let h = maxH, w = h * a;
@@ -82,20 +75,8 @@ function layout() {
     f.classList.toggle('wood', !!W[k].frame); f.style.setProperty('--fw', fw + 'px');
     Object.assign(f.style, { width: w + 2 * (mat + fw) + 'px', height: h + 2 * (mat + fw) + 'px', padding: fw + 'px', top: cy + 'px', left: 0 });
     Object.assign(p.querySelector('.pool').style, { width: w * 1.9 + 'px', height: vh * 0.09 + 'px', top: fy + vh * 0.05 + 'px', left: 0 });
-    if (!W[k].soon) artBottom = Math.max(artBottom, cy + h / 2 + mat + fw);
     const d = p.querySelector('.dot');
     if (d) Object.assign(d.style, { left: w / 2 + mat + fw + 12 + 'px', top: cy + h / 2 + mat + fw - 9 + 'px' });
-  });
-  // furniture stands a little in front of the wall, on the floor
-  const foot = fy + (vh - fy) * 0.5, bfoot = fy + (vh - fy) * 0.78;
-  propEls.forEach((el, i) => {
-    const bench = PROPS[i].kind === 'bench';
-    const w = bench ? Math.min(vh * 0.52, vw * 0.9) : vh * 0.46 * 420 / 900, h = bench ? w * 400 / 1040 : vh * 0.46;
-    const ft = bench ? bfoot : fy + (vh - fy) * 0.62;
-    // the scroll hint sits in the space between the painting and the bench seat
-    if (bench) document.documentElement.style.setProperty('--hy', (artBottom + ft - h) / 2 + 'px');
-    Object.assign(el.querySelector('img').style, { width: w + 'px', height: h + 'px', top: ft + 'px', left: 0 });
-    Object.assign(el.querySelector('.shadow').style, { width: w * (bench ? 1.05 : 0.75) + 'px', height: (vh - fy) * 0.22 + 'px', top: ft - (vh - fy) * 0.03 + 'px', left: 0 });
   });
   draw(true);
 }
@@ -109,10 +90,6 @@ function draw(force) {
   wall.style.backgroundPosition = `${(((vw / 2 - x) % Tw) + Tw) % Tw}px 0`;
   pieces.forEach((p, k) => {
     const sx = vw / 2 + wrap(pos[k] - x);
-    p.style.transform = `translate3d(${sx.toFixed(1)}px,0,0)`;
-  });
-  propEls.forEach((p, i) => {
-    const sx = vw / 2 + wrap(PROPS[i].at * Tw - x);
     p.style.transform = `translate3d(${sx.toFixed(1)}px,0,0)`;
   });
 }
@@ -311,7 +288,7 @@ function fillInfo(k) {
 }
 
 // ---------- panels ----------
-const panels = { about: $('p-about'), contact: $('p-contact'), buy: $('p-buy') };
+const panels = { about: $('p-about'), contact: $('p-contact'), buy: $('p-buy'), notify: $('p-notify') };
 function openPanel(name) {
   Object.entries(panels).forEach(([n, p]) => { p.hidden = n !== name; });
   body.classList.add('panel');
@@ -347,11 +324,19 @@ $('i-ask').onclick = () => {
 };
 
 // "Coming soon" spots: ask to hear about new works
-function notifyMe() {
-  $('c-topic').value = 'New works';
-  $('c-msg').value = 'Please let me know when new works are available.\n\n';
-  openPanel('contact');
-}
+function notifyMe() { $('n-note').textContent = ''; openPanel('notify'); }
+$('nform').addEventListener('submit', async e => {
+  e.preventDefault();
+  const f = e.target, btn = f.querySelector('button'), note = $('n-note');
+  btn.disabled = true; note.textContent = 'Sending…';
+  try {
+    const r = await fetch(f.action, { method: 'POST', body: new FormData(f), headers: { Accept: 'application/json' } });
+    if (!r.ok) throw new Error(r.status);
+    f.reset(); note.textContent = "Thank you. You'll hear from Alva when new works arrive.";
+  } catch (err) {
+    note.textContent = 'Something went wrong. Please try again in a moment.';
+  } finally { btn.disabled = false; }
+});
 
 $('cform').addEventListener('submit', e => {
   e.preventDefault();
