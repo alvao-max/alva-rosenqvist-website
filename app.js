@@ -1,4 +1,10 @@
 {
+// Always show the newest release: compare this build with version.json (never cached) and reload onto a fresh URL if a newer one exists.
+const $v = () => document.getElementById('ver');
+const BUILD = (document.currentScript && new URL(document.currentScript.src).searchParams.get('v')) || '';
+const checkVersion = () => { if (!BUILD || location.protocol === 'file:') return; fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(j => { if (!j || !j.v || j.v === BUILD || sessionStorage.getItem('tried-v') === j.v) return; sessionStorage.setItem('tried-v', j.v); location.replace(location.pathname + '?v=' + j.v + location.hash); }).catch(() => {}); };
+if (BUILD.length === 12 && $v()) { const d = new Date(Date.UTC(+BUILD.slice(0, 4), BUILD.slice(4, 6) - 1, +BUILD.slice(6, 8), +BUILD.slice(8, 10), +BUILD.slice(10))); $v().textContent = 'Site version ' + d.toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); }
+checkVersion(); document.addEventListener('visibilitychange', () => { if (!document.hidden) checkVersion(); });
 const S = window.SITE, W = S.works, N = W.length;
 const $ = id => document.getElementById(id);
 const body = document.body, room = $('room'), wall = $('wall'), track = $('track'), stage = $('stage');
