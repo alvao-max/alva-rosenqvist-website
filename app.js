@@ -39,10 +39,10 @@ pieces.forEach((p, k) => {
   });
 });
 
-// gallery furniture: a bench in front of every real work, a plant between two spots on every wall section
+// gallery furniture: a bench in front of every real work, flowers on a wooden cube between two spots on every wall section
 const PROPS = [];
 W.forEach((w, k) => { if (!w.soon) PROPS.push({ kind: 'bench', at: Math.floor(k / 3) + LIGHTS[k % 3] }); });
-for (let t = 0; t < Math.ceil(N / 3); t++) PROPS.push({ kind: 'plant', at: t + (LIGHTS[1] + LIGHTS[2]) / 2 });
+for (let t = 0; t < Math.ceil(N / 3); t++) PROPS.push({ kind: 'flowers', at: t + (LIGHTS[1] + LIGHTS[2]) / 2 });
 $('props').innerHTML = PROPS.map(p => `<div class="prop ${p.kind}"><div class="shadow"></div><img src="img/${p.kind}.svg" alt="" draggable="false"></div>`).join('');
 const propEls = [...$('props').children];
 
@@ -70,6 +70,7 @@ function layout() {
   const sH = vh * (vw <= 760 ? 0.62 : 0.6), sW = Math.min(gap * 0.86, vw * 0.92);
   const smallest = Math.min(...cm.filter(Boolean).map(([cw, ch]) => Math.max(cw, ch)));
   const ppc = (vw <= 760 ? vw * 0.78 : vh * 0.56) / smallest;
+  let artBottom = 0;
   pieces.forEach((p, k) => {
     const a = aspect(k);
     let h = maxH, w = h * a;
@@ -81,16 +82,20 @@ function layout() {
     f.classList.toggle('wood', !!W[k].frame); f.style.setProperty('--fw', fw + 'px');
     Object.assign(f.style, { width: w + 2 * (mat + fw) + 'px', height: h + 2 * (mat + fw) + 'px', padding: fw + 'px', top: cy + 'px', left: 0 });
     Object.assign(p.querySelector('.pool').style, { width: w * 1.9 + 'px', height: vh * 0.09 + 'px', top: fy + vh * 0.05 + 'px', left: 0 });
+    if (!W[k].soon) artBottom = Math.max(artBottom, cy + h / 2 + mat + fw);
     const d = p.querySelector('.dot');
     if (d) Object.assign(d.style, { left: w / 2 + mat + fw + 12 + 'px', top: cy + h / 2 + mat + fw - 9 + 'px' });
   });
   // furniture stands a little in front of the wall, on the floor
-  const foot = fy + (vh - fy) * 0.5;
+  const foot = fy + (vh - fy) * 0.5, bfoot = fy + (vh - fy) * 0.78;
   propEls.forEach((el, i) => {
     const bench = PROPS[i].kind === 'bench';
-    const h = bench ? vh * 0.1 : vh * 0.52, w = bench ? h * 4 : h * 480 / 970;
-    Object.assign(el.querySelector('img').style, { width: w + 'px', height: h + 'px', top: foot + 'px', left: 0 });
-    Object.assign(el.querySelector('.shadow').style, { width: w * (bench ? 1.05 : 0.75) + 'px', height: (vh - fy) * 0.22 + 'px', top: foot - (vh - fy) * 0.03 + 'px', left: 0 });
+    const w = bench ? Math.min(vh * 0.52, vw * 0.9) : vh * 0.46 * 420 / 900, h = bench ? w * 400 / 1040 : vh * 0.46;
+    const ft = bench ? bfoot : fy + (vh - fy) * 0.62;
+    // the scroll hint sits in the space between the painting and the bench seat
+    if (bench) document.documentElement.style.setProperty('--hy', (artBottom + ft - h) / 2 + 'px');
+    Object.assign(el.querySelector('img').style, { width: w + 'px', height: h + 'px', top: ft + 'px', left: 0 });
+    Object.assign(el.querySelector('.shadow').style, { width: w * (bench ? 1.05 : 0.75) + 'px', height: (vh - fy) * 0.22 + 'px', top: ft - (vh - fy) * 0.03 + 'px', left: 0 });
   });
   draw(true);
 }
@@ -217,6 +222,7 @@ function stageTarget(a, k) {
   const mobile = vw <= 760;
   // on narrow screens the work sits in the space between the header and the info text
   if (mobile) {
+    Object.assign($('info').style, { left: '', right: '', width: '' });
     // phones: the painting as large as the width allows, near the top; the details start below it and scroll
     let w = vw * 0.9, h = w / a;
     const mh = innerHeight * 0.66; if (h > mh) { h = mh; w = h * a; }
@@ -224,12 +230,15 @@ function stageTarget(a, k) {
     $('info').style.setProperty('--info-top', top + h + 2 * m + 28 + 'px');
     return { left: vw / 2 - w / 2 - m, top, width: w + 2 * m, height: h + 2 * m, fw };
   }
-  const cx = vw * 0.36, cy = vh / 2;
+  // computers: painting and details form one centred group with a fixed gap, whatever the screen width
+  const cy = vh / 2, iw = Math.min(400, vw * 0.34), gapX = Math.min(96, Math.max(40, vw * 0.05));
   let h = vh * (vh < 500 ? 0.78 : 0.72), w = h * a;
-  const mw = vw * 0.5;
+  const mw = Math.min(vw * 0.5, vw - iw - gapX - 2 * Math.max(24, vw * 0.05));
   if (w > mw) { w = mw; h = w / a; }
   const fw = W[k].frame ? Math.min(w, h) * FRAME : 0, m = mat + fw;
-  return { left: cx - w / 2 - m, top: cy - h / 2 - m, width: w + 2 * m, height: h + 2 * m, fw };
+  const left = (vw - (w + 2 * m + gapX + iw)) / 2;
+  Object.assign($('info').style, { left: left + w + 2 * m + gapX + 'px', right: 'auto', width: iw + 'px' });
+  return { left, top: cy - h / 2 - m, width: w + 2 * m, height: h + 2 * m, fw };
 }
 function place(from, to) {
   return `translate(${from.left - to.left}px,${from.top - to.top}px) scale(${from.width / to.width},${from.height / to.height})`;

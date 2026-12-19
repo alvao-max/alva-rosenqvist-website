@@ -1,19 +1,41 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 150">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 400">
 <defs>
- <linearGradient id="top" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a341c"/><stop offset="1" stop-color="#8a5732"/></linearGradient>
- <linearGradient id="edge" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a2010"/><stop offset=".5" stop-color="#2a170b"/><stop offset="1" stop-color="#1a0d05"/></linearGradient>
- <linearGradient id="grain" x1="0" y1="0" x2="1" y2="0"><stop offset="0.000" stop-color="#000" stop-opacity="0.07"/><stop offset="0.042" stop-color="#000" stop-opacity="0.03"/><stop offset="0.083" stop-color="#000" stop-opacity="0.14"/><stop offset="0.125" stop-color="#000" stop-opacity="0.02"/><stop offset="0.167" stop-color="#000" stop-opacity="0.12"/><stop offset="0.208" stop-color="#000" stop-opacity="0.08"/><stop offset="0.250" stop-color="#000" stop-opacity="0.01"/><stop offset="0.292" stop-color="#000" stop-opacity="0.11"/><stop offset="0.333" stop-color="#000" stop-opacity="0.01"/><stop offset="0.375" stop-color="#000" stop-opacity="0.10"/><stop offset="0.417" stop-color="#000" stop-opacity="0.02"/><stop offset="0.458" stop-color="#000" stop-opacity="0.02"/><stop offset="0.500" stop-color="#000" stop-opacity="0.09"/><stop offset="0.542" stop-color="#000" stop-opacity="0.18"/><stop offset="0.583" stop-color="#000" stop-opacity="0.03"/><stop offset="0.625" stop-color="#000" stop-opacity="0.05"/><stop offset="0.667" stop-color="#000" stop-opacity="0.14"/><stop offset="0.708" stop-color="#000" stop-opacity="0.21"/><stop offset="0.750" stop-color="#000" stop-opacity="0.13"/><stop offset="0.792" stop-color="#000" stop-opacity="0.09"/><stop offset="0.833" stop-color="#000" stop-opacity="0.21"/><stop offset="0.875" stop-color="#000" stop-opacity="0.01"/><stop offset="0.917" stop-color="#000" stop-opacity="0.19"/><stop offset="0.958" stop-color="#000" stop-opacity="0.06"/><stop offset="1.000" stop-color="#000" stop-opacity="0.03"/></linearGradient>
- <linearGradient id="leg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0b0b0b"/><stop offset=".35" stop-color="#2b2b2b"/><stop offset="1" stop-color="#080808"/></linearGradient>
- <linearGradient id="hl" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffd9a0" stop-opacity="0"/><stop offset=".5" stop-color="#ffd9a0" stop-opacity=".35"/><stop offset="1" stop-color="#ffd9a0" stop-opacity="0"/></linearGradient>
+ <linearGradient id="vtop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a65a40"/><stop offset="1" stop-color="#94492f"/></linearGradient>
+ <linearGradient id="vfront" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a4029"/><stop offset=".25" stop-color="#7a3622"/><stop offset="1" stop-color="#5a2617"/></linearGradient>
+ <linearGradient id="vsheen" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".3" stop-color="#ffd8c0" stop-opacity=".10"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset=".8" stop-color="#ffd8c0" stop-opacity=".08"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+ <linearGradient id="hump" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6e301e"/><stop offset=".35" stop-color="#a5583d"/><stop offset=".6" stop-color="#94492f"/><stop offset="1" stop-color="#5e2818"/></linearGradient>
+ <linearGradient id="humpf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8e432b"/><stop offset="1" stop-color="#5a2617"/></linearGradient>
+ <linearGradient id="slab" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#111"/><stop offset=".5" stop-color="#1c1c1c"/><stop offset="1" stop-color="#0a0a0a"/></linearGradient>
+ <linearGradient id="slabside" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#050505"/><stop offset="1" stop-color="#151515"/></linearGradient>
+ <radialGradient id="under" cx=".5" cy="0" r="1"><stop offset="0" stop-color="#000" stop-opacity=".55"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
 </defs>
-<rect x="70" y="44" width="16" height="104" fill="url(#leg)"/>
-<rect x="514" y="44" width="16" height="104" fill="url(#leg)"/>
-<rect x="84" y="44" width="10" height="98" fill="#050505" opacity=".8"/>
-<rect x="506" y="44" width="10" height="98" fill="#050505" opacity=".8"/>
-<path d="M22 6 L578 6 L596 30 L4 30 Z" fill="url(#top)"/>
-<path d="M22 6 L578 6 L596 30 L4 30 Z" fill="url(#grain)"/>
-<rect x="4" y="30" width="592" height="24" fill="url(#edge)"/>
-<rect x="4" y="30" width="592" height="24" fill="url(#grain)" opacity=".6"/>
-<rect x="4" y="30" width="592" height="1.5" fill="url(#hl)"/>
-<rect x="4" y="52" width="592" height="2" fill="#000" opacity=".5"/>
+<!-- shade under the seat -->
+<rect x="40" y="128" width="960" height="40" fill="url(#under)"/>
+<!-- end slabs: front edge plus side face -->
+<path d="M14 122 L122 122 L122 382 L22 392 Z" fill="url(#slab)"/>
+<path d="M14 122 L24 122 L30 392 L22 392 Z" fill="#000" opacity=".6"/>
+<path d="M918 122 L1026 122 L1018 392 L918 382 Z" fill="url(#slab)"/>
+<path d="M1016 122 L1026 122 L1018 392 L1010 392 Z" fill="#000" opacity=".6"/>
+<!-- black rail under the cushion -->
+<rect x="14" y="118" width="1012" height="12" fill="#0b0b0b"/>
+<!-- inner arch slabs (an upturned U with a thin gap) -->
+<path d="M470 122 L470 392 L498 392 L498 150 Q498 128 520 128 Q542 128 542 150 L542 392 L570 392 L570 122 Z" fill="url(#slab)"/>
+<path d="M506 392 L506 154 Q506 136 520 136 Q534 136 534 154 L534 392 Z" fill="#000" opacity=".0"/>
+<!-- velvet arch face continuing down into the gap -->
+<path d="M462 70 L462 122 L498 122 Q498 92 520 92 Q542 92 542 122 L578 122 L578 70 Z" fill="url(#humpf)"/>
+<!-- cushions: top surface + front face -->
+<path d="M34 44 L470 44 L470 70 L14 70 Q12 56 34 44 Z" fill="url(#vtop)"/>
+<path d="M570 44 L1006 44 Q1028 56 1026 70 L570 70 Z" fill="url(#vtop)"/>
+<path d="M14 70 L462 70 L462 122 L22 122 Q12 122 12 110 L12 80 Q12 70 14 70 Z" fill="url(#vfront)"/>
+<path d="M578 70 L1026 70 Q1028 70 1028 80 L1028 110 Q1028 122 1018 122 L578 122 Z" fill="url(#vfront)"/>
+<rect x="12" y="70" width="1016" height="52" fill="url(#vsheen)"/>
+<path d="M14 70 L1026 70" stroke="#c0735a" stroke-opacity=".45" stroke-width="2"/>
+<!-- raised round hump in the middle -->
+<path d="M462 122 L462 40 Q462 4 520 4 Q578 4 578 40 L578 122 Z" fill="url(#hump)"/>
+<path d="M462 122 L462 40 Q462 4 520 4 Q578 4 578 40 L578 122" fill="none" stroke="#4a1e10" stroke-opacity=".6" stroke-width="2"/>
+<path d="M498 122 Q498 92 520 92 Q542 92 542 122" fill="none" stroke="#3a160b" stroke-width="3"/>
+<!-- thin gap between the two inner slabs -->
+<path d="M516 122 L516 392 L524 392 L524 122 Z" fill="#000"/>
+<!-- feet -->
+<rect x="22" y="388" width="10" height="8" fill="#000"/><rect x="1010" y="388" width="10" height="8" fill="#000"/>
 </svg>
