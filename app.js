@@ -60,6 +60,9 @@ function layout() {
   loop = Math.ceil(N / 3) * Tw;
   gap = Tw / 3;
   pos = W.map((_, k) => (Math.floor(k / 3) + LIGHTS[k % 3]) * Tw);
+  // a flower stand needs less wall than a painting: pull its neighbours in towards it
+  W.forEach((w, k) => { if (!w.decor) return; const d = gap * 0.33;
+    if (k > 0 && !W[k - 1].decor) pos[k - 1] += d; if (k + 1 < N && !W[k + 1].decor) pos[k + 1] -= d; });
   if (oldTw) { x *= Tw / oldTw; target *= Tw / oldTw; }
   const fy = FLOOR * vh;
   document.documentElement.style.setProperty('--fy', fy + 'px');
