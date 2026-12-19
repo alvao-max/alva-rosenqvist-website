@@ -72,6 +72,7 @@ function layout() {
   const sH = vh * (vw <= 760 ? 0.62 : 0.56), sW = Math.min(gap * 0.86, vw * 0.92);
   const smallest = Math.min(...cm.filter(Boolean).map(([cw, ch]) => Math.max(cw, ch)));
   const ppc = (vw <= 760 ? vw * 0.78 : vh * 0.56) / smallest;
+  let low = 0; // lowest painting edge, to keep the phone scroll hint clear of every frame
   pieces.forEach((p, k) => {
     if (W[k].decor) return;
     const a = aspect(k);
@@ -82,6 +83,7 @@ function layout() {
     const f = p.querySelector('.frame');
     const fw = W[k].frame ? Math.max(2, Math.round(Math.min(w, h) * FRAME)) : 0;
     f.classList.toggle('wood', !!W[k].frame); f.style.setProperty('--fw', fw + 'px');
+    low = Math.max(low, cy + h / 2 + mat + fw);
     Object.assign(f.style, { width: w + 2 * (mat + fw) + 'px', height: h + 2 * (mat + fw) + 'px', padding: fw + 'px', top: cy + 'px', left: 0 });
     Object.assign(p.querySelector('.pool').style, { width: w * 1.9 + 'px', height: vh * 0.09 + 'px', top: fy + vh * 0.05 + 'px', left: 0 });
     const d = p.querySelector('.dot');
@@ -93,8 +95,8 @@ function layout() {
   const ps = Math.min(1, bs * 1.4);
   pieces.forEach((p, k) => { if (W[k].decor) Object.assign(p.querySelector('img').style, { width: 270 * k941 * ps + 'px', top: 887 * k941 - 547 * k941 * ps + 'px' }); });
   benchEls.forEach(el => Object.assign(el.querySelector('img').style, { width: 920 * k941 * bs + 'px', top: foot - 257 * k941 * bs + 'px', left: 0 }));
-  // on phones the scroll hint moves up to sit just above the bench
-  document.documentElement.style.setProperty('--hy', vw <= 760 ? foot - 242 * k941 * bs - 14 + 'px' : '');
+  // on phones the scroll hint sits midway between the lowest frame and the floor line
+  document.documentElement.style.setProperty('--hy', vw <= 760 ? (low + fy) / 2 + 8 + 'px' : '');
   draw(true);
 }
 
