@@ -31,8 +31,14 @@ nav a:first-child{display:none}
 /* the room fills the full screen height, also behind phone browser bars */
 #lvh{position:fixed;top:0;left:0;width:0;height:100vh;height:100lvh;visibility:hidden;pointer-events:none}
 #room{position:absolute;top:0;left:0;right:0;height:100vh;height:100lvh;overflow:hidden;background:#1a0f08}
-#wall{position:absolute;inset:0;background:url(img/wall.jpg?v=202612191343) repeat-x 0 0/auto 100%;will-change:background-position}
+#wall{position:absolute;inset:0;background:url(img/wall.jpg?v=202612191349) repeat-x 0 0/auto 100%;will-change:background-position}
 #track{position:absolute;inset:0}
+/* gallery furniture standing on the floor */
+#props{position:absolute;inset:0;pointer-events:none}
+.prop{position:absolute;top:0;left:0;will-change:transform}
+.prop img{position:absolute;display:block;transform:translate(-50%,-100%);filter:drop-shadow(0 0 1px #0006)}
+.prop .shadow{position:absolute;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(closest-side,#000a,#0005 55%,#0000)}
+body.focus #props{opacity:0;transition:opacity 1.2s}
 .shade{position:absolute;inset:0;pointer-events:none}
 .ceiling{background:linear-gradient(#000c 0,#0006 6%,#0000 22%)}
 .sides{bottom:auto;height:var(--fy);background:radial-gradient(130% 110% at 50% 40%,#0000 55%,#000a 100%)}
@@ -49,13 +55,14 @@ nav a:first-child{display:none}
 .dot{position:absolute;width:11px;height:11px;border-radius:50%;background:#b3261e;box-shadow:0 0 0 2px #0005}
 .piece.away .frame{visibility:hidden}
 /* coming soon spots */
-.soon-card{position:absolute;left:0;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:22px;text-align:center;white-space:nowrap}
-.soon-card p{margin:0;color:#fff;font-size:clamp(20px,2.4vw,30px);letter-spacing:.14em;text-transform:uppercase;text-shadow:0 1px 12px #0008}
+.soon-card{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(14px,3vh,24px);text-align:center;background:#0000006b;z-index:1}
+.piece.soon .frame{cursor:default}
+.soon-card p{margin:0;color:#fff;font-size:clamp(18px,2.2vw,28px);letter-spacing:.14em;text-transform:uppercase;text-shadow:0 1px 12px #0008}
 .soon-card .notify{color:#fff;font-family:var(--sans);text-transform:uppercase;letter-spacing:.12em;background:#0003}
 .soon-card .notify:hover{background:#ffffff1a}
 
 /* wood frame, for works with frame: "wood" in data.js */
-.piece .frame.wood,#stage.wood,#b-img.wood{background:#2a170c url(img/walnut.jpg?v=202612191343) 0 0/256px auto;box-shadow:inset 0 0 0 1px #ffffff14,0 34px 46px -14px #000d,0 12px 22px -8px #0009,1px 1px 0 #2a170b}
+.piece .frame.wood,#stage.wood,#b-img.wood{background:#2a170c url(img/walnut.jpg?v=202612191349) 0 0/256px auto;box-shadow:inset 0 0 0 1px #ffffff14,0 34px 46px -14px #000d,0 12px 22px -8px #0009,1px 1px 0 #2a170b}
 .piece .frame.wood::after{inset:var(--fw,0);box-shadow:inset 0 0 0 1px #0008,inset 2px 2px 6px #000a}
 #b-img.wood{padding:10px}
 

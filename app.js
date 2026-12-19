@@ -17,7 +17,8 @@ let lastInput = -1e9, snapped = true, touched = false, dragging = false, state =
 // ---------- build the wall ----------
 track.innerHTML = W.map((w, k) => w.soon ? `
   <div class="piece soon" data-k="${k}">
-    <div class="soon-card"><p>Coming Soon</p><button class="btn notify" type="button">Notify me</button></div>
+    <div class="pool"></div>
+    <div class="frame"><img src="${esc(w.img)}" alt="" draggable="false"><div class="soon-card"><p>Coming Soon</p><button class="btn notify" type="button">Notify me</button></div></div>
   </div>` : `
   <div class="piece" data-k="${k}">
     <div class="pool"></div>
@@ -26,17 +27,24 @@ track.innerHTML = W.map((w, k) => w.soon ? `
   </div>`).join('');
 const pieces = [...track.children];
 pieces.forEach((p, k) => {
+  p.querySelector('img').addEventListener('load', layout);
   if (W[k].soon) {
     p.querySelector('.notify').addEventListener('click', () => { if (moved <= 6) notifyMe(); });
     return;
   }
-  p.querySelector('img').addEventListener('load', layout);
   p.querySelector('.frame').addEventListener('click', e => {
     if (moved > 6) return;
     if (state === 'focus') return unfocus();
     goTo(k, true);
   });
 });
+
+// gallery furniture: a bench in front of every real work, a plant between two spots on every wall section
+const PROPS = [];
+W.forEach((w, k) => { if (!w.soon) PROPS.push({ kind: 'bench', at: Math.floor(k / 3) + LIGHTS[k % 3] }); });
+for (let t = 0; t < Math.ceil(N / 3); t++) PROPS.push({ kind: 'plant', at: t + (LIGHTS[1] + LIGHTS[2]) / 2 });
+$('props').innerHTML = PROPS.map(p => `<div class="prop ${p.kind}"><div class="shadow"></div><img src="img/${p.kind}.svg" alt="" draggable="false"></div>`).join('');
+const propEls = [...$('props').children];
 
 function aspect(k) {
   const im = pieces[k].querySelector('img');
@@ -63,7 +71,6 @@ function layout() {
   const smallest = Math.min(...cm.filter(Boolean).map(([cw, ch]) => Math.max(cw, ch)));
   const ppc = (vw <= 760 ? vw * 0.78 : vh * 0.56) / smallest;
   pieces.forEach((p, k) => {
-    if (W[k].soon) { p.querySelector('.soon-card').style.top = vh * 0.45 + 'px'; return; }
     const a = aspect(k);
     let h = maxH, w = h * a;
     if (cm[k] && isFinite(ppc)) { w = cm[k][0] * ppc; h = cm[k][1] * ppc; const s = Math.min(1, sW / w, sH / h); w *= s; h *= s; }
@@ -77,6 +84,14 @@ function layout() {
     const d = p.querySelector('.dot');
     if (d) Object.assign(d.style, { left: w / 2 + mat + fw + 12 + 'px', top: cy + h / 2 + mat + fw - 9 + 'px' });
   });
+  // furniture stands a little in front of the wall, on the floor
+  const foot = fy + (vh - fy) * 0.5;
+  propEls.forEach((el, i) => {
+    const bench = PROPS[i].kind === 'bench';
+    const h = bench ? vh * 0.1 : vh * 0.52, w = bench ? h * 4 : h * 480 / 970;
+    Object.assign(el.querySelector('img').style, { width: w + 'px', height: h + 'px', top: foot + 'px', left: 0 });
+    Object.assign(el.querySelector('.shadow').style, { width: w * (bench ? 1.05 : 0.75) + 'px', height: (vh - fy) * 0.22 + 'px', top: foot - (vh - fy) * 0.03 + 'px', left: 0 });
+  });
   draw(true);
 }
 
@@ -89,6 +104,10 @@ function draw(force) {
   wall.style.backgroundPosition = `${(((vw / 2 - x) % Tw) + Tw) % Tw}px 0`;
   pieces.forEach((p, k) => {
     const sx = vw / 2 + wrap(pos[k] - x);
+    p.style.transform = `translate3d(${sx.toFixed(1)}px,0,0)`;
+  });
+  propEls.forEach((p, i) => {
+    const sx = vw / 2 + wrap(PROPS[i].at * Tw - x);
     p.style.transform = `translate3d(${sx.toFixed(1)}px,0,0)`;
   });
 }

@@ -2,7 +2,7 @@
 // Replace each image in /img with a photo of the real piece (any size; JPG or PNG).
 // The wall has three spotlights per repeat, so keep the number of works a multiple of 3.
 // status: "available", "reserved" or "sold"
-// { soon: true } is an empty spot on the wall with "Coming soon" and a Notify me button
+// { soon: true, size, img } hangs a canvas with "Coming Soon" and a Notify me button on it (no product page)
 // frame: "wood" hangs the work in a wood frame; leave it out for a bare canvas
 window.SITE = {
   artist: "Alva Rosenqvist",
@@ -11,10 +11,10 @@ window.SITE = {
   works: [
     { id: "untitled-hand", title: "Untitled", year: 2026, medium: "Oil on canvas", size: "80 × 80 cm", price: 12000, status: "sold", img: "img/untitled-hand-2.jpg", frame: "wood",
       text: "A face half hidden behind a hand, painted close and life-like in soft greys, from the curve of the ear to the smile left showing beneath the fingers." },
-    { soon: true },
-    { soon: true },
-    { soon: true },
-    { soon: true },
-    { soon: true }
+    { soon: true, size: "90 × 120 cm", img: "img/a3.jpg" },
+    { soon: true, size: "90 × 120 cm", img: "img/a4.jpg" },
+    { soon: true, size: "90 × 120 cm", img: "img/a5.jpg" },
+    { soon: true, size: "90 × 120 cm", img: "img/a6.jpg" },
+    { soon: true, size: "90 × 120 cm", img: "img/a7.jpg" }
   ]
 };
