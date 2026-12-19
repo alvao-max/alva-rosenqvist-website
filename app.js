@@ -293,6 +293,7 @@ function focus(k) {
   theme('#000000');
 }
 
+$('x-btn').addEventListener('click', e => { e.stopPropagation(); unfocus(); });
 function unfocus() {
   if (state !== 'focus') return;
   state = 'leaving';
