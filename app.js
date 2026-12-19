@@ -16,7 +16,7 @@ let lastInput = -1e9, snapped = true, touched = false, dragging = false, state =
 
 // ---------- build the wall ----------
 track.innerHTML = W.map((w, k) => w.decor ? `
-  <div class="piece decor" data-k="${k}"><img class="ped" src="img/${esc(w.decor)}.png" alt="" draggable="false"></div>` : w.soon ? `
+  <div class="piece decor" data-k="${k}"><img class="ped" src="img/${esc(w.decor)}.webp" alt="" draggable="false"></div>` : w.soon ? `
   <div class="piece soon" data-k="${k}">
     <div class="pool"></div>
     <div class="frame"><img src="${esc(w.img)}" alt="" draggable="false"><div class="soon-card"><p>Coming Soon</p><button class="btn notify" type="button">Notify me</button></div></div>
@@ -45,7 +45,7 @@ pieces.forEach((p, k) => {
 
 // one bench on the whole wall, in front of Saudade
 const BENCH_AT = [[0]];
-$('benches').innerHTML = BENCH_AT.map(() => '<div class="bench"><img src="img/bench.png" alt="" draggable="false"></div>').join('');
+$('benches').innerHTML = BENCH_AT.map(() => '<div class="bench"><img src="img/bench.webp" alt="" draggable="false"></div>').join('');
 const benchEls = [...$('benches').children];
 
 function aspect(k) {
@@ -96,14 +96,21 @@ function layout() {
   const ps = Math.min(1, bs * 1.4);
   // each stand is a 270px-wide cutout; FOOT is the row of its base in the cutout
   const FOOT = { 'calla-stand': 547, 'cream-stand': 462 };
-  // visible left and right edge (flowers included) of each 270px-wide stand cutout
+  // visible left and right edge (flowers included) of each 270px-wide stand cutout, to centre it
   const SPAN = { 'calla-stand': [20, 242], 'cream-stand': [63, 187] };
   pieces.forEach((p, k) => { if (!W[k].decor) return; const [l, r] = SPAN[W[k].decor] || [0, 270];
-    wid[k] = (r - l) * k941 * ps; p.querySelector('img').style.marginLeft = (135 - (l + r) / 2) * k941 * ps + 'px'; });
-  // the same stretch of bare wall between every pair of neighbours, all the way round the loop
-  const G = (loop - wid.reduce((t, v) => t + v, 0)) / N;
-  pos = [LIGHTS[0] * Tw];
-  for (let k = 1; k < N; k++) pos[k] = pos[k - 1] + wid[k - 1] / 2 + G + wid[k] / 2;
+    p.querySelector('img').style.marginLeft = (135 - (l + r) / 2) * k941 * ps + 'px'; });
+  // canvases hang with the same stretch of bare wall between every pair; a flower stand is decor,
+  // so it takes no space of its own and stands in the middle of the gap it is listed in
+  const G = gap * 0.42;
+  const first = W.findIndex(w => !w.decor), start = LIGHTS[0] * Tw - wid[first] / 2;
+  let edge = start; pos = [];
+  W.forEach((w, k) => {
+    if (w.decor) { pos[k] = edge + G / 2; return; }
+    if (k > first) edge += G;
+    pos[k] = edge + wid[k] / 2; edge += wid[k];
+  });
+  loop = edge + G - start;
   pieces.forEach((p, k) => { if (W[k].decor) Object.assign(p.querySelector('img').style, { width: 270 * k941 * ps + 'px', top: 887 * k941 - (FOOT[W[k].decor] || 547) * k941 * ps + 'px' }); });
   benchEls.forEach(el => Object.assign(el.querySelector('img').style, { width: 920 * k941 * bs + 'px', top: foot - 257 * k941 * bs + 'px', left: 0 }));
   // on phones the scroll hint sits midway between the lowest frame and the floor line
@@ -133,6 +140,7 @@ function draw(force) {
 function nearest(tx) {
   let best = { k: 0, wx: 0, d: Infinity };
   pos.forEach((p, k) => {
+    if (W[k].decor) return;
     const wx = p + Math.round((tx - p) / loop) * loop, d = Math.abs(wx - tx);
     if (d < best.d) best = { k, wx, d };
   });
@@ -147,7 +155,8 @@ function goTo(k, andFocus) {
 function step(dir) {
   if (state === 'focus') unfocus();
   const n = nearest(target);
-  const k = (n.k + dir + N) % N;
+  let k = (n.k + dir + N) % N;
+  while (W[k].decor) k = (k + dir + N) % N;
   target = pos[k] + Math.round((n.wx + dir * gap - pos[k]) / loop) * loop;
   snapped = true; touched = true; focusAsap = false; lastInput = performance.now();
 }
