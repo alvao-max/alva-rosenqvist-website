@@ -384,16 +384,19 @@ const panels = { about: $('p-about'), contact: $('p-contact'), buy: $('p-buy'), 
 let closeT = 0;
 // mirror the page state onto <html> (cheaper than a :has() rule, which restyles the whole page)
 new MutationObserver(() => { const h = document.documentElement.classList; h.toggle('is-focus', body.classList.contains('focus')); h.toggle('is-panel', body.classList.contains('panel')); }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+let fullT;
 function openPanel(name) {
   clearTimeout(closeT);
   Object.entries(panels).forEach(([n, p]) => { p.classList.remove('closing'); p.hidden = n !== name; });
   body.classList.add('panel');
+  clearTimeout(fullT); fullT = setTimeout(() => document.documentElement.classList.add('panel-full'), reduced ? 0 : 520);
   panels[name].scrollTop = 0;
   if (name === 'about' || name === 'contact') history.replaceState(null, '', '#' + name);
   setTimeout(() => panels[name].querySelector('.close').focus({ preventScroll: true }), 50);
 }
 function closePanels() {
   // fade the open panel out, then hide it
+  clearTimeout(fullT); document.documentElement.classList.remove('panel-full');
   const open = Object.values(panels).filter(p => !p.hidden);
   open.forEach(p => p.classList.add('closing'));
   clearTimeout(closeT);
