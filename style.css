@@ -32,7 +32,7 @@ nav a:first-child{display:none}
 /* the room fills the full screen height, also behind phone browser bars */
 #lvh{position:fixed;top:0;left:0;width:0;height:100vh;height:100lvh;visibility:hidden;pointer-events:none}
 #room{position:absolute;top:0;left:0;right:0;height:100vh;height:100lvh;overflow:hidden;background:#1a0f08}
-#wall{position:absolute;inset:0;background:url(img/wall.jpg?v=202612192228) repeat-x 0 0/auto 100%;will-change:background-position}
+#wall{position:absolute;inset:0;background:url(img/wall.jpg?v=202612192234) repeat-x 0 0/auto 100%;will-change:background-position}
 #track{position:absolute;inset:0}
 /* the velvet bench in front of each real work (cut from a photo with its own floor shadow) */
 #benches{position:absolute;inset:0;pointer-events:none;transition:opacity 1s}
@@ -64,7 +64,7 @@ body.leaving #benches{opacity:1;transition-duration:.6s}
 .soon-card .notify:hover{background:#ffffff1a}
 
 /* wood frame, for works with frame: "wood" in data.js */
-.piece .frame.wood,#stage.wood,#b-img.wood{background:#2a170c url(img/walnut.jpg?v=202612192228) 0 0/256px auto;box-shadow:inset 0 0 0 1px #ffffff14,0 34px 46px -14px #000d,0 12px 22px -8px #0009,1px 1px 0 #2a170b}
+.piece .frame.wood,#stage.wood,#b-img.wood{background:#2a170c url(img/walnut.jpg?v=202612192234) 0 0/256px auto;box-shadow:inset 0 0 0 1px #ffffff14,0 34px 46px -14px #000d,0 12px 22px -8px #0009,1px 1px 0 #2a170b}
 .piece .frame.wood::after{inset:var(--fw,0);box-shadow:inset 0 0 0 1px #0008,inset 2px 2px 6px #000a}
 #b-img.wood{padding:10px}
 
@@ -246,7 +246,7 @@ body.focus #menu-btn{display:none}
 
 /* phones: once the close-up has opened, a still copy of the painting scrolls natively with the details (no lag) */
 #info-art{display:none;position:absolute;box-sizing:border-box;object-fit:cover;box-shadow:0 50px 90px -20px #000;pointer-events:none}
-#info-art.wood{background:#2a170c url(img/walnut.jpg?v=202612192228) 0 0/256px auto}
+#info-art.wood{background:#2a170c url(img/walnut.jpg?v=202612192234) 0 0/256px auto}
 body.art-in #info-art{display:block}
 body.art-in #stage{visibility:hidden}
 
