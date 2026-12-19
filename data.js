@@ -7,7 +7,7 @@ window.SITE = {
   email: "studio@alvarosenqvist.com",
   currency: "SEK",
   works: [
-    { id: "untitled-hand", title: "Untitled", year: 2026, medium: "Oil on canvas", size: "80 × 80 cm", price: 68000, status: "available", img: "img/untitled-hand.jpg",
+    { id: "untitled-hand", title: "Untitled", year: 2026, medium: "Oil on canvas", size: "80 × 80 cm", price: 68000, status: "available", img: "img/untitled-hand-2.jpg",
       text: "A face half hidden behind a hand, painted close and life-like in soft greys, from the curve of the ear to the smile left showing beneath the fingers." },
     { id: "glod", title: "Glöd", year: 2026, medium: "Oil and cold wax on canvas", size: "140 × 140 cm", price: 74000, status: "available", img: "img/a2.jpg",
       text: "Cadmium and burnt sienna worked wet into wet, then scraped back. The warmest piece in the series, meant for a room with evening light." },
