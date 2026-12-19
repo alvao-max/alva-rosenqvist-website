@@ -253,7 +253,7 @@ function stageTarget(a, k) {
     Object.assign($('info').style, { left: '', right: '', width: '' });
     // phones: the painting as large as the width allows, near the top; the details start below it and scroll
     let w = vw * 0.9, h = w / a;
-    const mh = innerHeight * 0.66; if (h > mh) { h = mh; w = h * a; }
+    const mh = innerHeight * 0.61; if (h > mh) { h = mh; w = h * a; }
     const fw = W[k].frame ? Math.min(w, h) * FRAME : 0, m = mat + fw, top = 76;
     $('info').style.setProperty('--info-top', top + h + 2 * m + 28 + 'px');
     return { left: vw / 2 - w / 2 - m, top, width: w + 2 * m, height: h + 2 * m, fw };
