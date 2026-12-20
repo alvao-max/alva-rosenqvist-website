@@ -2,11 +2,13 @@
 // Replace each image in /img with a photo of the real piece (any size; JPG or PNG).
 // The wall has three spotlights per repeat, so keep the number of works a multiple of 3.
 // status: "available", "reserved" or "sold"
+// { sign: true } hangs her signature with links to her socials (last spot before the wall repeats)
 // { soon: true, size, img } hangs a canvas with "Coming Soon" and a Notify me button on it (no product page)
 // frame: "wood" hangs the work in a wood frame; leave it out for a bare canvas
 window.SITE = {
   artist: "Alva Rosenqvist",
   email: "studio@alvarosenqvist.com",
+  tiktok: "",   // full TikTok profile link; the TikTok button on the signature canvas shows once this is set
   currency: "EUR",
   works: [
     { id: "untitled-hand", title: "Saudade", year: 2026, medium: "Oil on canvas", size: "80 × 80 cm", price: 1100, status: "available", img: "img/untitled-hand-2.jpg", frame: "wood",
@@ -19,6 +21,6 @@ window.SITE = {
     { decor: "cream-stand-4" },
     { soon: true, size: "150 × 122 cm", img: "img/a7.jpg", frame: "wood" },
     { soon: true, size: "100 × 130 cm", img: "img/a8.jpg", frame: "wood" },
-    { soon: true, size: "130 × 100 cm", img: "img/a9.jpg", frame: "wood" }
+    { sign: true, size: "110 × 80 cm", img: "img/sign-canvas.jpg", frame: "wood" }
   ]
 };

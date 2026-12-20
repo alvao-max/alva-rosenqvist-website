@@ -24,7 +24,11 @@ let lastInput = -1e9, snapped = true, touched = false, dragging = false, state =
 track.innerHTML = W.map((w, k) => w.decor ? `
   <div class="piece decor" data-k="${k}"><img class="ped" src="img/${esc(w.decor)}.webp" alt="" draggable="false">${w.music ? `
     <button class="tapzone" type="button" aria-label="Play music"></button>
-    <div class="tap"><span class="tap-t">Tap</span><span class="tap-now"><span class="tap-name"></span><button class="tap-stop" type="button">Stop</button></span></div>` : ''}</div>` : w.soon ? `
+    <div class="tap"><span class="tap-t">Tap</span><span class="tap-now"><span class="tap-name"></span><button class="tap-stop" type="button">Stop</button></span></div>` : ''}</div>` : w.sign ? `
+  <div class="piece soon sign" data-k="${k}">
+    <div class="pool"></div>
+    <div class="frame"><img src="${esc(w.img)}" alt="" draggable="false"><div class="soon-card sign-card"><img class="sig" src="img/logo.svg" alt="Alva Rosenqvist" draggable="false"><p class="follow">Follow the studio</p><div class="socials"><a href="https://www.instagram.com/alvarosenqvist.art/" target="_blank" rel="noopener">Instagram</a>${S.tiktok ? `<a href="${esc(S.tiktok)}" target="_blank" rel="noopener">TikTok</a>` : ''}</div></div></div>
+  </div>` : w.soon ? `
   <div class="piece soon" data-k="${k}">
     <div class="pool"></div>
     <div class="frame"><img src="${esc(w.img)}" alt="" draggable="false"><div class="soon-card"><p>Coming Soon</p><button class="btn notify" type="button">Notify me</button></div></div>
@@ -35,10 +39,15 @@ track.innerHTML = W.map((w, k) => w.decor ? `
     ${w.status === 'sold' ? '<span class="dot" title="Sold"></span>' : ''}
   </div>`).join('');
 const pieces = [...track.children];
-const still = k => W[k].soon || W[k].decor;   // spots on the wall with no close-up
+
+const still = k => W[k].soon || W[k].decor || W[k].sign;   // spots on the wall with no close-up
 pieces.forEach((p, k) => {
   if (W[k].decor) return;
   p.querySelector('img').addEventListener('load', layout);
+  if (W[k].sign) {
+    p.querySelectorAll('.socials a').forEach(a => a.addEventListener('click', e => { if (moved > 6) e.preventDefault(); }));
+    return;
+  }
   if (W[k].soon) {
     p.querySelector('.notify').addEventListener('click', () => { if (moved <= 6) notifyMe(); });
     return;
@@ -54,7 +63,7 @@ pieces.forEach((p, k) => {
 // one bench on the whole wall, in front of Saudade
 const BENCH_AT = [[0]];
 $('benches').innerHTML = BENCH_AT.map(() => '<div class="bench"><img src="img/bench.webp" alt="" draggable="false"></div>').join('');
-let benchHalf = 0, overBench = null, away = false, hintAway = null;
+let benchHalf = 0, overBench = null, away = false, hintAway = null, resting = null;
 const hintEl = document.getElementById('hint');
 const benchEls = [...$('benches').children];
 
@@ -144,6 +153,15 @@ function layout() {
   draw(true);
 }
 
+// slow opening: a warm cone fades up under each spotlight in view, one after another, while the room is dark
+function intro() {
+  const box = $('intro'); if (!box || reduced) { box && box.remove(); return; }
+  const off = (((vw / 2 - x) % Tw) + Tw) % Tw, xs = [];
+  for (let t = -1; t <= Math.ceil(vw / Tw) + 1; t++) LIGHTS.forEach(l => { const sx = off + (t + l) * Tw; if (sx > -Tw * 0.1 && sx < vw + Tw * 0.1) xs.push(sx); });
+  xs.sort((a, b) => a - b).forEach((sx, i) => { const c = document.createElement('div'); c.className = 'cone';
+    c.style.cssText = `left:${sx}px;--cw:${Tw * 0.3}px;animation-delay:${0.25 + i * 0.4}s`; box.appendChild(c); });
+  setTimeout(() => box.remove(), 4200 + xs.length * 400);
+}
 function wrap(d) { return ((d % loop) + loop * 1.5) % loop - loop / 2; }
 
 let lastDrawn = null;
@@ -156,6 +174,8 @@ function draw(force) {
     p.style.transform = `translate3d(${sx.toFixed(1)}px,0,0)`;
     if (W[k].music) away = vw <= 760 && Math.abs(sx - vw / 2) < vw * 0.45;
   });
+  const rest = state === 'walk' && snapped && !dragging && Math.abs(target - x) < 1.5 && performance.now() - lastInput > 600;
+  if (rest !== resting) { resting = rest; body.classList.toggle('rest', rest); }
   if (away !== hintAway) { hintAway = away; hintEl.classList.toggle('away', away); }   // phones: the hint would cover the record player
   let over = false;
   benchEls.forEach((el, i) => {
@@ -564,6 +584,7 @@ addEventListener('resize', () => { if (state === 'focus') unfocus(); layout(); }
 layout();
 x = pos[0] - gap * 0.6; target = pos[0];
 draw(true);
+intro();
 renderCart();
 route();
 requestAnimationFrame(tick);
