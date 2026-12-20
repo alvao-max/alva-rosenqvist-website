@@ -5,10 +5,10 @@
 // Set the secret in Cloudflare: Worker > Settings > Variables and Secrets > STRIPE_SECRET_KEY.
 //
 // POST /create-checkout-session  body {items:["untitled-hand", ...], email, meta:{...}}
-//   -> {client_secret}
+//   -> {url}  (the site sends the buyer to Stripe's own payment page)
 // GET  /session-status?session_id=cs_...  -> {status, payment_status, email}
 
-const STRIPE_API_VERSION = '2026-03-25.dahlia';
+// No Stripe-Version header is sent, so Stripe uses your account's default API version.
 
 // Prices are decided HERE, never by the browser. Amounts are in cents (EUR).
 // To use Price IDs from the Stripe Dashboard instead, fill in `price` (e.g. "price_123")
@@ -46,17 +46,18 @@ export default {
       const mode = 'payment'; // one-time purchase of original works
       const params = {
         // configured in Checkout Studio (fixed_by_ui)
-        ui_mode: 'form',
+        ui_mode: 'hosted_page',   // if Stripe ever rejects this, use 'hosted' (older API versions)
         billing_address_collection: 'auto',
-        phone_number_collection: { enabled: false },
+        phone_number_collection: { enabled: true },
         automatic_tax: { enabled: false },
+        allow_promotion_codes: false,
         submit_type: 'auto',
-        name_collection: { individual: { enabled: true, optional: true } },
-        saved_payment_method_options: { payment_method_save: 'enabled' },
-        integration_identifier: 'custom_embedded_web_0001',
+        integration_identifier: 'hosted_web_0001',
+        origin_context: 'web',
         // this site's values
         mode,
-        return_url: site + '?session_id={CHECKOUT_SESSION_ID}',
+        success_url: site + '?session_id={CHECKOUT_SESSION_ID}',
+        cancel_url: site + '?checkout=cancel',
         line_items: ids.map(id => {
           const w = WORKS[id];
           return w.price ? { price: w.price, quantity: 1 }
@@ -69,7 +70,7 @@ export default {
 
       const r = await stripe(env, 'POST', 'checkout/sessions', params);
       if (!r.ok) return json({ error: r.data.error?.message || 'Stripe error' }, 502);
-      return json({ client_secret: r.data.client_secret });
+      return json({ url: r.data.url });
     }
 
     if (req.method === 'GET' && url.pathname.endsWith('/session-status')) {
@@ -93,7 +94,7 @@ function clean(m) {
 async function stripe(env, method, path, params) {
   const res = await fetch('https://api.stripe.com/v1/' + path, {
     method,
-    headers: { Authorization: 'Bearer ' + env.STRIPE_SECRET_KEY, 'Stripe-Version': STRIPE_API_VERSION, 'Content-Type': 'application/x-www-form-urlencoded' },
+    headers: { Authorization: 'Bearer ' + env.STRIPE_SECRET_KEY, 'Content-Type': 'application/x-www-form-urlencoded' },
     body: params ? form(params) : undefined,
   });
   return { ok: res.ok, data: await res.json() };

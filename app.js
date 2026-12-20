@@ -536,20 +536,14 @@ function show(i) {
   [...$('steps').children].forEach((li, j) => { li.className = j === i ? 'on' : j < i ? 'past' : ''; });
   $('steps').hidden = i === 4;
   $('b-back').style.visibility = i === 0 || i === 4 ? 'hidden' : 'visible';
-  $('b-next').textContent = ['Begin', 'Continue', 'Continue', 'Request acquisition', 'Return to the wall'][i];
-  $('b-next').hidden = i === 3 && PAY;   // Stripe's form has its own Pay button
-  if (i === 3 && PAY) startPayment();
+  $('b-next').textContent = ['Begin', 'Continue', 'Continue', PAY ? 'Pay securely' : 'Request acquisition', 'Return to the wall'][i];
   document.querySelectorAll('#bform .err').forEach(e => e.remove());
   panels.buy.scrollTop = 0;
 }
-// ---------- card payment (Stripe embedded form) ----------
-const ST = S.stripe || {}, PAY = !!(ST.publishableKey && ST.endpoint);
+// ---------- card payment (Stripe's hosted payment page) ----------
+const ST = S.stripe || {}, PAY = !!ST.endpoint;
 const API = (ST.endpoint || '').replace(/\/+$/, '');
-const APPEARANCE = { theme: 'night', labels: 'auto', inputs: 'spaced',
-  variables: { borderRadius: '4px', colorBackground: '#ffffff', colorDanger: '#960d28', colorPrimary: '#000000', colorSuccess: '#6a907a', colorText: '#30313d', fontFamily: 'default', fontSizeBase: '16px', spacingUnit: '4px' } };
 if (PAY) { $('pay-live').hidden = false; $('pay-request').hidden = true; $('step-pay').textContent = 'Payment'; $('b-terms').required = false; }
-const stripeReady = () => new Promise((res, rej) => { let n = 0; const t = setInterval(() => { if (window.Stripe) { clearInterval(t); res(window.Stripe); } else if (++n > 100) { clearInterval(t); rej(new Error('Stripe.js did not load')); } }, 100); });
-let payKey = '', payForm = null;
 async function startPayment() {
   const meta = {
     name: $('b-name').value.trim(), phone: $('b-phone').value.trim(), country: $('b-country').value.trim(),
@@ -559,38 +553,23 @@ async function startPayment() {
     delivery_window: $('d-studio').checked ? '' : $('b-when').value,
   };
   const body = { items: cart.filter(id => (byId(id) || {}).price), email: $('b-email').value.trim(), meta };
-  const key = JSON.stringify(body);
-  if (key === payKey && payForm) return;          // same order, keep the form that is already there
-  payKey = key;
-  if (payForm) { try { payForm.destroy ? payForm.destroy() : payForm.unmount(); } catch (e) {} payForm = null; }
-  $('checkout-form').innerHTML = ''; const wait = $('pay-wait'); wait.hidden = false; wait.textContent = 'Preparing secure payment…';
+  const btn = $('b-next'), note = $('pay-wait');
+  btn.disabled = true; note.textContent = 'Opening secure payment…';
   try {
-    const stripe = (await stripeReady())(ST.publishableKey);
-    const clientSecret = fetch(API + '/create-checkout-session', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: key })
-      .then(r => r.json()).then(j => { if (!j.client_secret) throw new Error(j.error || 'No client secret'); return j.client_secret; });
-    await clientSecret;
-    if (key !== payKey) return;                     // the visitor changed something meanwhile
-    const checkout = stripe.initCheckoutFormSdk({ clientSecret, appearance: APPEARANCE });
-    payForm = checkout.createForm({ layout: 'expanded' });
-    payForm.mount('#checkout-form');
-    wait.hidden = true;
-    const la = await checkout.loadActions();
-    if (la.type === 'success') {
-      payForm.on('confirm', async event => {
-        try { await la.actions.confirm({ formConfirmEvent: event }); }   // Stripe sends the buyer back with ?session_id=
-        catch (error) { console.error('Payment confirmation error:', error); }
-      });
-    }
+    const j = await fetch(API + '/create-checkout-session', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(r => r.json());
+    if (!j.url) throw new Error(j.error || 'No payment page');
+    location.href = j.url;                         // Stripe sends the buyer back with ?session_id=
   } catch (err) {
-    console.error(err); payKey = '';
-    wait.hidden = false; wait.textContent = `The payment form could not load. Please try again in a moment, or write to ${S.email}.`;
+    console.error(err); btn.disabled = false;
+    note.textContent = `The payment page could not open. Please try again in a moment, or write to ${S.email}.`;
   }
 }
 // Back from Stripe: show the confirmation
 async function paymentReturn() {
-  const q = new URLSearchParams(location.search), id = q.get('session_id');
-  if (!id || !PAY) return;
-  q.delete('session_id'); history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '') + location.hash);
+  const q = new URLSearchParams(location.search), id = q.get('session_id'), cancelled = q.get('checkout') === 'cancel';
+  if (!PAY || !(id || cancelled)) return;
+  q.delete('session_id'); q.delete('checkout'); history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '') + location.hash);
+  if (cancelled) { renderCart(); openPanel('cart'); return; }   // came back from Stripe without paying
   try {
     const j = await fetch(API + '/session-status?session_id=' + encodeURIComponent(id)).then(r => r.json());
     if (j.status !== 'complete') { renderCart(); openPanel('cart'); return; }
@@ -624,6 +603,7 @@ $('b-back').onclick = () => show(Math.max(0, bstep - 1));
 $('bform').addEventListener('submit', e => {
   e.preventDefault();
   if (bstep === 4) { closePanels(); $('bform').reset(); totals(); return; }
+  if (bstep === 3 && PAY) { startPayment(); return; }
   if (!valid(bstep)) return;
   if (bstep === 3) {
     const d = new Date();
