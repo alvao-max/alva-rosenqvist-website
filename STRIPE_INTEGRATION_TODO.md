@@ -87,7 +87,7 @@ app.js                      "Pay securely" sends the buyer to Stripe; thank-you 
 3. The worker looks up the real prices itself (the browser can't change them), creates a Checkout Session with the settings above, and returns Stripe's payment page address.
 4. The buyer pays on Stripe's page (Stripe also asks for their phone and, when needed, billing address).
 5. After paying, Stripe sends them back to `alvarosenqvist.art/?session_id=...`. The site asks the worker whether the payment is complete, empties the cart and shows "Thank you. The work is yours". If they cancel, they come back with the cart open.
-6. In the Stripe Dashboard each payment carries the buyer's name, phone, country, delivery choice, address, delivery window, certificate name and viewing wish in its **metadata**.
+6. In the Stripe Dashboard (Payments → click a payment → Metadata) each payment carries the buyer's name, phone, country, delivery choice, address, delivery window, certificate name and viewing wish in its **metadata**.
 
 Shipping is not charged in Stripe: the buyer pays for the work, and you quote shipping separately, as the site already says.
 

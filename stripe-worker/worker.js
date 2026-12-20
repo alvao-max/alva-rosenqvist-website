@@ -65,6 +65,8 @@ export default {
         }),
         metadata: clean({ works: ids.join(', '), ...(body.meta || {}) }),
       };
+      // copy the details onto the payment too, so they show on the payment's page in the Stripe Dashboard
+      if (mode === 'payment') params.payment_intent_data = { metadata: params.metadata };
       if (mode === 'subscription') params.payment_method_collection = 'always'; // only for subscriptions
       if (typeof body.email === 'string' && /^\S+@\S+\.\S+$/.test(body.email)) params.customer_email = body.email;
 
