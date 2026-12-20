@@ -8,7 +8,7 @@
 window.SITE = {
   artist: "Alva Rosenqvist",
   email: "studio@alvarosenqvist.com",
-  tiktok: "",   // full TikTok profile link; the TikTok button on the signature canvas shows once this is set
+  tiktok: "https://www.tiktok.com/@alvarosenqvist.art",   // the TikTok button on the signature canvas
   currency: "EUR",
   works: [
     { id: "untitled-hand", title: "Saudade", year: 2026, medium: "Oil on canvas", size: "80 × 80 cm", price: 1100, status: "available", img: "img/untitled-hand-2.jpg", frame: "wood",
@@ -21,6 +21,6 @@ window.SITE = {
     { decor: "cream-stand-4" },
     { soon: true, size: "150 × 122 cm", img: "img/a7.jpg", frame: "wood" },
     { soon: true, size: "100 × 130 cm", img: "img/a8.jpg", frame: "wood" },
-    { sign: true, size: "110 × 80 cm", img: "img/sign-canvas.jpg", frame: "wood" }
+    { sign: true, img: "img/signature.png" }
   ]
 };

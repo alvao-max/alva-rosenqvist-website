@@ -27,7 +27,7 @@ track.innerHTML = W.map((w, k) => w.decor ? `
     <div class="tap"><span class="tap-t">Tap</span><span class="tap-now"><span class="tap-name"></span><button class="tap-stop" type="button">Stop</button></span></div>` : ''}</div>` : w.sign ? `
   <div class="piece soon sign" data-k="${k}">
     <div class="pool"></div>
-    <div class="frame"><img src="${esc(w.img)}" alt="" draggable="false"><div class="soon-card sign-card"><img class="sig" src="img/logo.svg" alt="Alva Rosenqvist" draggable="false"><p class="follow">Follow the studio</p><div class="socials"><a href="https://www.instagram.com/alvarosenqvist.art/" target="_blank" rel="noopener">Instagram</a>${S.tiktok ? `<a href="${esc(S.tiktok)}" target="_blank" rel="noopener">TikTok</a>` : ''}</div></div></div>
+    <div class="frame"><img src="${esc(w.img)}" alt="Alva Rosenqvist, signature" draggable="false"><div class="sign-card"><p class="follow">Follow the studio</p><div class="socials"><a href="https://www.instagram.com/alvarosenqvist.art/" target="_blank" rel="noopener">Instagram</a>${S.tiktok ? `<a href="${esc(S.tiktok)}" target="_blank" rel="noopener">TikTok</a>` : ''}</div></div></div>
   </div>` : w.soon ? `
   <div class="piece soon" data-k="${k}">
     <div class="pool"></div>
@@ -86,7 +86,7 @@ function layout() {
   document.documentElement.style.setProperty('--mat', mat + 'px');
   const maxH = vh * (vw <= 760 ? 0.44 : vh < 500 ? 0.46 : 0.38), maxW = Math.min(gap * 0.5, vw * 0.8);
   // hang every work at true relative scale, using the "W × H cm" in data.js; the largest one fills the space
-  const cm = W.map(w => { if (w.decor) return null; const m = /([\d.,]+)\s*[×x]\s*([\d.,]+)/.exec(w.size || ''); return m ? [parseFloat(m[1].replace(',', '.')), parseFloat(m[2].replace(',', '.'))] : null; });
+  const cm = W.map(w => { if (w.decor || w.sign) return null; const m = /([\d.,]+)\s*[×x]\s*([\d.,]+)/.exec(w.size || ''); return m ? [parseFloat(m[1].replace(',', '.')), parseFloat(m[2].replace(',', '.'))] : null; });
   // the smallest work sets the scale: on phones it fills most of the width; anything that would then be too big is held to the space
   const sH = vh * (vw <= 760 ? 0.56 : 0.56), sW = Math.min(gap * 0.86, vw * 0.92);
   const smallest = Math.min(...cm.filter(Boolean).map(([cw, ch]) => Math.max(cw, ch)));
@@ -95,7 +95,7 @@ function layout() {
   pieces.forEach((p, k) => {
     if (W[k].decor) return;
     const a = aspect(k);
-    let h = maxH, w = h * a;
+    let h = maxH * (W[k].sign ? 0.72 : 1), w = h * a;   // the signature isn't a work: it doesn't set the scale
     if (cm[k] && isFinite(ppc)) { const ar = cm[k][0] * cm[k][1] * ppc * ppc; w = Math.sqrt(ar * a); h = w / a; // true size, but the photo's own shape so nothing is cropped
       const s = Math.min(1, sW / w, sH / h); w *= s; h *= s; }
     else if (w > maxW) { w = maxW; h = w / a; }
@@ -153,15 +153,6 @@ function layout() {
   draw(true);
 }
 
-// slow opening: a warm cone fades up under each spotlight in view, one after another, while the room is dark
-function intro() {
-  const box = $('intro'); if (!box || reduced) { box && box.remove(); return; }
-  const off = (((vw / 2 - x) % Tw) + Tw) % Tw, xs = [];
-  for (let t = -1; t <= Math.ceil(vw / Tw) + 1; t++) LIGHTS.forEach(l => { const sx = off + (t + l) * Tw; if (sx > -Tw * 0.1 && sx < vw + Tw * 0.1) xs.push(sx); });
-  xs.sort((a, b) => a - b).forEach((sx, i) => { const c = document.createElement('div'); c.className = 'cone';
-    c.style.cssText = `left:${sx}px;--cw:${Tw * 0.3}px;animation-delay:${0.25 + i * 0.4}s`; box.appendChild(c); });
-  setTimeout(() => box.remove(), 4200 + xs.length * 400);
-}
 function wrap(d) { return ((d % loop) + loop * 1.5) % loop - loop / 2; }
 
 let lastDrawn = null;
@@ -584,7 +575,6 @@ addEventListener('resize', () => { if (state === 'focus') unfocus(); layout(); }
 layout();
 x = pos[0] - gap * 0.6; target = pos[0];
 draw(true);
-intro();
 renderCart();
 route();
 requestAnimationFrame(tick);

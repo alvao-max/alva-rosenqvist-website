@@ -32,7 +32,7 @@ nav a:first-child{display:none}
 /* the room fills the full screen height, also behind phone browser bars */
 #lvh{position:fixed;top:0;left:0;width:0;height:100vh;height:100lvh;visibility:hidden;pointer-events:none}
 #room{position:absolute;top:0;left:0;right:0;height:100vh;height:100lvh;overflow:hidden;background:#1a0f08}
-#wall{position:absolute;inset:0;background:url(img/wall.jpg?v=202612202038) repeat-x 0 0/auto 100%;will-change:background-position}
+#wall{position:absolute;inset:0;background:url(img/wall.jpg?v=202612202043) repeat-x 0 0/auto 100%;will-change:background-position}
 #track{position:absolute;inset:0}
 /* the velvet bench in front of each real work (cut from a photo with its own floor shadow) */
 #benches{position:absolute;inset:0;pointer-events:none;transition:opacity 1s}
@@ -64,7 +64,7 @@ body.leaving #benches{opacity:1;transition-duration:.6s}
 .soon-card .notify:hover{background:#ffffff1a}
 
 /* wood frame, for works with frame: "wood" in data.js */
-.piece .frame.wood,#stage.wood,#b-img.wood{background:#2a170c url(img/walnut.jpg?v=202612202038) 0 0/256px auto;box-shadow:inset 0 0 0 1px #ffffff14,0 34px 46px -14px #000d,0 12px 22px -8px #0009,1px 1px 0 #2a170b}
+.piece .frame.wood,#stage.wood,#b-img.wood{background:#2a170c url(img/walnut.jpg?v=202612202043) 0 0/256px auto;box-shadow:inset 0 0 0 1px #ffffff14,0 34px 46px -14px #000d,0 12px 22px -8px #0009,1px 1px 0 #2a170b}
 .piece .frame.wood::after{inset:var(--fw,0);box-shadow:inset 0 0 0 1px #0008,inset 2px 2px 6px #000a}
 #b-img.wood{padding:10px}
 
@@ -248,7 +248,7 @@ body.focus #menu-btn{display:none}
 
 /* phones: once the close-up has opened, a still copy of the painting scrolls natively with the details (no lag) */
 #info-art{display:none;position:absolute;box-sizing:border-box;object-fit:cover;box-shadow:0 50px 90px -20px #000;pointer-events:none}
-#info-art.wood{background:#2a170c url(img/walnut.jpg?v=202612202038) 0 0/256px auto}
+#info-art.wood{background:#2a170c url(img/walnut.jpg?v=202612202043) 0 0/256px auto}
 body.art-in #info-art{display:block}
 body.art-in #stage{visibility:hidden}
 
@@ -273,12 +273,14 @@ html.panel-full #room,html.panel-full #benches{visibility:hidden}
 body.focus .piece.decor .tap{opacity:0}
 .ig{margin:14px 0 0}.ig a{color:#fff;text-decoration:none;border-bottom:1px solid #ffffff55;padding-bottom:3px;letter-spacing:.08em;transition:border-color .3s}.ig a:hover{border-color:#fff}
 
-/* signature canvas at the end of the wall */
-.piece.sign .sign-card{background:none;gap:clamp(10px,2.2vh,18px)}
-.piece.sign .sig{width:72%;height:auto;opacity:.92;filter:drop-shadow(0 1px 6px #0006)}
-.piece.sign .follow{font-size:clamp(9px,.9vw,12px);letter-spacing:.24em;opacity:.6;margin-top:clamp(4px,1vh,10px)}
+/* her signature, written straight on the wall, with links to her socials underneath */
+.piece.sign .frame{box-shadow:none;background:none;cursor:default}
+.piece.sign .frame::after,.piece.sign .pool{display:none}
+.piece.sign .frame img{object-fit:contain;filter:drop-shadow(0 1px 1px #0007) drop-shadow(0 0 10px #0003);opacity:.94}
+.piece.sign .sign-card{position:absolute;left:50%;top:100%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:12px;padding-top:clamp(14px,3vh,30px);white-space:nowrap}
+.piece.sign .follow{margin:0;color:#fff;font-size:clamp(9px,.9vw,12px);letter-spacing:.24em;text-transform:uppercase;opacity:.75;text-shadow:0 1px 8px #000a}
 .piece.sign .socials{display:flex;gap:clamp(10px,1.4vw,18px)}
-.piece.sign .socials a{color:#fff;text-decoration:none;font:400 clamp(10px,.95vw,12px)/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;padding:8px 12px 7px;border:1px solid #ffffff66;transition:background .3s,border-color .3s}
+.piece.sign .socials a{color:#fff;text-decoration:none;font:400 clamp(10px,.95vw,12px)/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;padding:8px 12px 7px;border:1px solid #ffffff80;background:#0000001f;text-shadow:0 1px 6px #0008;transition:background .3s,border-color .3s}
 .piece.sign .socials a:hover{background:#ffffff1a;border-color:#fff}
 
 /* light that follows you: when you rest on a work, the room around it dims a little and its light lifts */
@@ -288,12 +290,3 @@ body.rest #spot{opacity:1}
 body.focus #spot,body.panel #spot{opacity:0;transition-duration:.4s}
 @media(max-width:760px){#spot{background:radial-gradient(ellipse 60% 34% at 50% 36%,#ffd6a018 0%,#0000 70%),radial-gradient(ellipse 80% 60% at 50% 40%,#0000 55%,#00000047 100%)}}
 
-/* slow opening: the room starts dark and the lights come up one by one */
-#intro{position:absolute;inset:0;z-index:6;pointer-events:none}
-#intro .dark{position:absolute;inset:0;background:#050302;opacity:.9;animation:introDark 1.5s ease 1.7s forwards}
-#intro .cone{position:absolute;top:0;width:var(--cw);height:70%;margin-left:calc(var(--cw) / -2);opacity:0;
-  background:radial-gradient(ellipse 34% 30% at 50% 7%,#ffcf96cc 0%,#ff9d5a55 35%,#0000 72%),radial-gradient(ellipse 42% 70% at 50% 18%,#ffb47a26 0%,#0000 70%);
-  animation:introCone 3.4s ease forwards}
-@keyframes introDark{to{opacity:0}}
-@keyframes introCone{0%{opacity:0}18%{opacity:1}55%{opacity:1}100%{opacity:0}}
-@media (prefers-reduced-motion:reduce){#intro{display:none}}
