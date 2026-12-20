@@ -22,7 +22,9 @@ let lastInput = -1e9, snapped = true, touched = false, dragging = false, state =
 
 // ---------- build the wall ----------
 track.innerHTML = W.map((w, k) => w.decor ? `
-  <div class="piece decor" data-k="${k}"><img class="ped" src="img/${esc(w.decor)}.webp" alt="" draggable="false"></div>` : w.soon ? `
+  <div class="piece decor" data-k="${k}"><img class="ped" src="img/${esc(w.decor)}.webp" alt="" draggable="false">${w.music ? `
+    <button class="tapzone" type="button" aria-label="Play music"></button>
+    <div class="tap"><span class="tap-t">Tap</span><span class="tap-now"><span class="tap-name"></span><button class="tap-stop" type="button">Stop</button></span></div>` : ''}</div>` : w.soon ? `
   <div class="piece soon" data-k="${k}">
     <div class="pool"></div>
     <div class="frame"><img src="${esc(w.img)}" alt="" draggable="false"><div class="soon-card"><p>Coming Soon</p><button class="btn notify" type="button">Notify me</button></div></div>
@@ -52,7 +54,7 @@ pieces.forEach((p, k) => {
 // one bench on the whole wall, in front of Saudade
 const BENCH_AT = [[0]];
 $('benches').innerHTML = BENCH_AT.map(() => '<div class="bench"><img src="img/bench.webp" alt="" draggable="false"></div>').join('');
-let benchHalf = 0, overBench = null;
+let benchHalf = 0, overBench = null, away = false, hintAway = null;
 const hintEl = document.getElementById('hint');
 const benchEls = [...$('benches').children];
 
@@ -104,9 +106,9 @@ function layout() {
   // flowers on a plinth (cut from a 941px-tall photo: crop 270×516 from y 425, base at y 887)
   const ps = Math.min(1, bs * 1.4);
   // each stand is a 270px-wide cutout; FOOT is the row of its base in the cutout
-  const FOOT = { 'calla-stand': 547, 'cream-stand-2': 462 };
+  const FOOT = { 'calla-stand': 547, 'cream-stand-2': 462, 'record-stand': 364 };
   // visible left and right edge (flowers included) of each 270px-wide stand cutout, to centre it
-  const SPAN = { 'calla-stand': [20, 242], 'cream-stand-2': [63, 187] };
+  const SPAN = { 'calla-stand': [20, 242], 'cream-stand-2': [63, 187], 'record-stand': [16, 250] };
   pieces.forEach((p, k) => { if (!W[k].decor) return; const [l, r] = SPAN[W[k].decor] || [0, 270];
     p.querySelector('img').style.marginLeft = (135 - (l + r) / 2) * k941 * ps + 'px'; });
   // canvases hang with the same stretch of bare wall between every pair; a flower stand is decor,
@@ -121,6 +123,11 @@ function layout() {
   });
   loop = edge + G - start;
   pieces.forEach((p, k) => { if (W[k].decor) Object.assign(p.querySelector('img').style, { width: 270 * k941 * ps + 'px', top: 887 * k941 - (FOOT[W[k].decor] || 547) * k941 * ps + 'px' }); });
+  // the record player: a tap area over the player and its plinth, and the Tap label just above the lid
+  pieces.forEach((p, k) => { if (!W[k].music) return;
+    const u = k941 * ps, top = 887 * k941 - FOOT[W[k].decor] * u, ml = (135 - (16 + 250) / 2) * u;
+    Object.assign(p.querySelector('.tapzone').style, { left: ml + (16 - 135) * u + 'px', width: 234 * u + 'px', top: top + 10 * u + 'px', height: 356 * u + 'px' });
+    Object.assign(p.querySelector('.tap').style, { left: ml + 'px', top: top + 4 * u + 'px' }); });
   benchEls.forEach(el => Object.assign(el.querySelector('img').style, { width: 920 * k941 * bs + 'px', top: foot - 257 * k941 * bs + 'px', left: 0 }));
   // on phones the scroll hint sits low on the wall, just above the floor line
   document.documentElement.style.setProperty('--hy', vw <= 760 ? fy - vh * 0.022 + 'px' : '');
@@ -140,7 +147,9 @@ function draw(force) {
   pieces.forEach((p, k) => {
     const sx = vw / 2 + wrap(pos[k] - x);
     p.style.transform = `translate3d(${sx.toFixed(1)}px,0,0)`;
+    if (W[k].music) away = vw <= 760 && Math.abs(sx - vw / 2) < vw * 0.45;
   });
+  if (away !== hintAway) { hintAway = away; hintEl.classList.toggle('away', away); }   // phones: the hint would cover the record player
   let over = false;
   benchEls.forEach((el, i) => {
     const ks = BENCH_AT[i], at = ks.reduce((t, k) => t + pos[k], 0) / ks.length;
@@ -409,6 +418,28 @@ document.querySelectorAll('[data-go]').forEach(a => a.addEventListener('click', 
   const g = a.dataset.go;
   if (g === 'gallery') { closePanels(); unfocus(); } else { if (g === 'cart') renderCart(); openPanel(g); }
 }));
+
+// ---------- record player music (original tracks, made for this site) ----------
+{
+  const TRACKS = [['Amber', 'music/amber.mp3'], ['Dusk', 'music/dusk.mp3'], ['Late', 'music/late.mp3']];
+  const k = W.findIndex(w => w.music), p = pieces[k];
+  if (p) {
+    const audio = new Audio(); audio.preload = 'none';
+    let idx = -1, fadeT;
+    const tapT = p.querySelector('.tap-t'), name = p.querySelector('.tap-name');
+    const ramp = (to, ms, done) => { cancelAnimationFrame(fadeT); const from = audio.volume, t0 = performance.now();
+      const f = t => { const a = Math.min(1, (t - t0) / ms); audio.volume = from + (to - from) * a; if (a < 1) fadeT = requestAnimationFrame(f); else if (done) done(); }; fadeT = requestAnimationFrame(f); };
+    const play = i => { idx = (i + TRACKS.length) % TRACKS.length; audio.src = TRACKS[idx][1] + '?v=1'; audio.volume = 0;
+      audio.play().then(() => ramp(0.8, 900)).catch(() => {});
+      p.classList.add('playing'); tapT.textContent = 'Tap to change'; name.textContent = '\u266A ' + TRACKS[idx][0]; };
+    const stop = () => { p.classList.remove('playing'); tapT.textContent = 'Tap'; ramp(0, 500, () => audio.pause()); };
+    const next = () => ramp(0, 350, () => play(idx + 1));
+    p.querySelector('.tapzone').addEventListener('click', e => { e.stopPropagation(); if (moved > 6 || state === 'focus') return;
+      if (!p.classList.contains('playing')) play(idx < 0 ? 0 : idx + 1); else next(); });
+    p.querySelector('.tap-stop').addEventListener('click', e => { e.stopPropagation(); if (moved <= 6) stop(); });
+    audio.addEventListener('ended', () => { if (p.classList.contains('playing')) play(idx + 1); });
+  }
+}
 // phone menu
 const menuBtn = $('menu-btn');
 function setMenu(open) { body.classList.toggle('menu', open); menuBtn.setAttribute('aria-expanded', open); }

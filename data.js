@@ -11,6 +11,7 @@ window.SITE = {
   works: [
     { id: "untitled-hand", title: "Saudade", year: 2026, medium: "Oil on canvas", size: "80 × 80 cm", price: 1100, status: "sold", img: "img/untitled-hand-2.jpg", frame: "wood",
       text: "A face half hidden behind a hand, painted close and life-like in soft greys, from the curve of the ear to the smile left showing beneath the fingers." },
+    { decor: "record-stand", music: true },
     { id: "caught-in-the-moment", title: "Caught in the moment", year: 2026, medium: "Oil on canvas", size: "89 × 116 cm", price: 830, status: "available", img: "img/caught-in-the-moment.jpg", frame: "wood",
       text: "A woman caught mid-laugh, head thrown back and hair sweeping across the canvas, painted in soft blacks and whites." },
     { decor: "calla-stand" },
