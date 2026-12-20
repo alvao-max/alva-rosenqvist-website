@@ -27,7 +27,7 @@ track.innerHTML = W.map((w, k) => w.decor ? `
     <div class="tap"><span class="tap-t">Tap</span><span class="tap-now"><span class="tap-name"></span><button class="tap-stop" type="button">Stop</button></span></div>` : ''}</div>` : w.sign ? `
   <div class="piece soon sign" data-k="${k}">
     <div class="pool"></div>
-    <div class="frame"><img src="${esc(w.img)}" alt="Alva Rosenqvist, signature" draggable="false"><div class="sign-card"><p class="follow">Follow the studio</p><div class="socials"><a href="https://www.instagram.com/alvarosenqvist.art/" target="_blank" rel="noopener">Instagram</a>${S.tiktok ? `<a href="${esc(S.tiktok)}" target="_blank" rel="noopener">TikTok</a>` : ''}</div></div></div>
+    <div class="frame"><img src="${esc(w.img)}" alt="Alva Rosenqvist, signature" draggable="false"><div class="sign-card"><p class="follow">Follow</p><div class="socials"><a href="https://www.instagram.com/alvarosenqvist.art/" target="_blank" rel="noopener">Instagram</a>${S.tiktok ? `<a href="${esc(S.tiktok)}" target="_blank" rel="noopener">TikTok</a>` : ''}</div></div></div>
   </div>` : w.soon ? `
   <div class="piece soon" data-k="${k}">
     <div class="pool"></div>
