@@ -115,10 +115,16 @@ function layout() {
   // so it takes no space of its own and stands in the middle of the gap it is listed in
   const G = gap * 0.42;
   const first = W.findIndex(w => !w.decor), start = LIGHTS[0] * Tw - wid[first] / 2;
-  let edge = start; pos = [];
+  let edge = start, extra = 0; pos = [];
   W.forEach((w, k) => {
-    if (w.decor) { pos[k] = edge + G / 2; return; }
-    if (k > first) edge += G;
+    if (w.decor) {
+      // the record player gets a wider gap of its own so it stands clear of the bench
+      if (w.music) { const half = 117 * k941 * ps, m = vh * 0.035, b = BENCH_AT.find(ks => ks.includes(k - 1));
+        const need = b ? pos[k - 1] + 920 * k941 * bs / 2 + m + half - edge : 0;
+        extra = Math.max(0, 2 * Math.max(need, half + m) - G); pos[k] = edge + (G + extra) / 2; return; }
+      pos[k] = edge + G / 2; return;
+    }
+    if (k > first) { edge += G + extra; extra = 0; }
     pos[k] = edge + wid[k] / 2; edge += wid[k];
   });
   loop = edge + G - start;
