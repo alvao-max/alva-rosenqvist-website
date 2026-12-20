@@ -2,7 +2,7 @@
 // Always show the newest release: compare this build with version.json (never cached) and reload onto a fresh URL if a newer one exists.
 const $v = () => document.getElementById('ver');
 const BUILD = (document.currentScript && new URL(document.currentScript.src).searchParams.get('v')) || '';
-const checkVersion = () => { if (!BUILD || location.protocol === 'file:') return; fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(j => { if (!j || !j.v || j.v === BUILD || sessionStorage.getItem('tried-v') === j.v) return; sessionStorage.setItem('tried-v', j.v); location.replace(location.pathname + '?v=' + j.v + location.hash); }).catch(() => {}); };
+const checkVersion = () => { if (!BUILD || location.protocol === 'file:') return; fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(j => { if (!j || !j.v || j.v === BUILD || sessionStorage.getItem('tried-v') === j.v) return; sessionStorage.setItem('tried-v', j.v); const q = new URLSearchParams(location.search); q.set('v', j.v); location.replace(location.pathname + '?' + q + location.hash); }).catch(() => {}); };
 if (BUILD.length === 12 && $v()) { const d = new Date(Date.UTC(+BUILD.slice(0, 4), BUILD.slice(4, 6) - 1, +BUILD.slice(6, 8), +BUILD.slice(8, 10), +BUILD.slice(10))); $v().textContent = 'Site version ' + d.toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); }
 checkVersion(); document.addEventListener('visibilitychange', () => { if (!document.hidden) checkVersion(); });
 const S = window.SITE, W = S.works, N = W.length;
@@ -537,9 +537,73 @@ function show(i) {
   $('steps').hidden = i === 4;
   $('b-back').style.visibility = i === 0 || i === 4 ? 'hidden' : 'visible';
   $('b-next').textContent = ['Begin', 'Continue', 'Continue', 'Request acquisition', 'Return to the wall'][i];
+  $('b-next').hidden = i === 3 && PAY;   // Stripe's form has its own Pay button
+  if (i === 3 && PAY) startPayment();
   document.querySelectorAll('#bform .err').forEach(e => e.remove());
   panels.buy.scrollTop = 0;
 }
+// ---------- card payment (Stripe embedded form) ----------
+const ST = S.stripe || {}, PAY = !!(ST.publishableKey && ST.endpoint);
+const API = (ST.endpoint || '').replace(/\/+$/, '');
+const APPEARANCE = { theme: 'night', labels: 'auto', inputs: 'spaced',
+  variables: { borderRadius: '4px', colorBackground: '#ffffff', colorDanger: '#960d28', colorPrimary: '#000000', colorSuccess: '#6a907a', colorText: '#30313d', fontFamily: 'default', fontSizeBase: '16px', spacingUnit: '4px' } };
+if (PAY) { $('pay-live').hidden = false; $('pay-request').hidden = true; $('step-pay').textContent = 'Payment'; $('b-terms').required = false; }
+const stripeReady = () => new Promise((res, rej) => { let n = 0; const t = setInterval(() => { if (window.Stripe) { clearInterval(t); res(window.Stripe); } else if (++n > 100) { clearInterval(t); rej(new Error('Stripe.js did not load')); } }, 100); });
+let payKey = '', payForm = null;
+async function startPayment() {
+  const meta = {
+    name: $('b-name').value.trim(), phone: $('b-phone').value.trim(), country: $('b-country').value.trim(),
+    certificate_name: $('b-certname').value.trim(), private_viewing: $('b-viewing').checked ? 'yes' : '',
+    delivery: $('d-studio').checked ? 'Collect from studio' : 'Insured shipping (quote shipping separately)',
+    address: $('d-studio').checked ? '' : [$('b-addr').value, $('b-zip').value, $('b-city').value].map(v => v.trim()).filter(Boolean).join(', '),
+    delivery_window: $('d-studio').checked ? '' : $('b-when').value,
+  };
+  const body = { items: cart.filter(id => (byId(id) || {}).price), email: $('b-email').value.trim(), meta };
+  const key = JSON.stringify(body);
+  if (key === payKey && payForm) return;          // same order, keep the form that is already there
+  payKey = key;
+  if (payForm) { try { payForm.destroy ? payForm.destroy() : payForm.unmount(); } catch (e) {} payForm = null; }
+  $('checkout-form').innerHTML = ''; const wait = $('pay-wait'); wait.hidden = false; wait.textContent = 'Preparing secure payment…';
+  try {
+    const stripe = (await stripeReady())(ST.publishableKey);
+    const clientSecret = fetch(API + '/create-checkout-session', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: key })
+      .then(r => r.json()).then(j => { if (!j.client_secret) throw new Error(j.error || 'No client secret'); return j.client_secret; });
+    await clientSecret;
+    if (key !== payKey) return;                     // the visitor changed something meanwhile
+    const checkout = stripe.initCheckoutFormSdk({ clientSecret, appearance: APPEARANCE });
+    payForm = checkout.createForm({ layout: 'expanded' });
+    payForm.mount('#checkout-form');
+    wait.hidden = true;
+    const la = await checkout.loadActions();
+    if (la.type === 'success') {
+      payForm.on('confirm', async event => {
+        try { await la.actions.confirm({ formConfirmEvent: event }); }   // Stripe sends the buyer back with ?session_id=
+        catch (error) { console.error('Payment confirmation error:', error); }
+      });
+    }
+  } catch (err) {
+    console.error(err); payKey = '';
+    wait.hidden = false; wait.textContent = `The payment form could not load. Please try again in a moment, or write to ${S.email}.`;
+  }
+}
+// Back from Stripe: show the confirmation
+async function paymentReturn() {
+  const q = new URLSearchParams(location.search), id = q.get('session_id');
+  if (!id || !PAY) return;
+  q.delete('session_id'); history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '') + location.hash);
+  try {
+    const j = await fetch(API + '/session-status?session_id=' + encodeURIComponent(id)).then(r => r.json());
+    if (j.status !== 'complete') { renderCart(); openPanel('cart'); return; }
+    if (cart.length) openBuy(); else openPanel('buy');
+    cart = []; saveCart();
+    $('done-h').textContent = 'Thank you. The work is yours';
+    $('done-lead').textContent = `Your payment is confirmed${j.email ? ' and a receipt is on its way to ' + j.email : ''}. Alva will be in touch personally within 24 hours.`;
+    $('done-1').innerHTML = '<b>Within 24 hours</b>A personal note from Alva, with the shipping cost for your address or a time to collect from the studio.';
+    $('b-note-out').textContent = '';
+    show(4);
+  } catch (e) { console.error(e); }
+}
+
 function valid(i) {
   const need = { 1: ['b-name', 'b-email', 'b-phone', 'b-country'], 2: $('d-studio').checked ? [] : ['b-addr', 'b-zip', 'b-city'], 3: [] }[i] || [];
   let ok = true;
@@ -577,5 +641,6 @@ x = pos[0] - gap * 0.6; target = pos[0];
 draw(true);
 renderCart();
 route();
+paymentReturn();
 requestAnimationFrame(tick);
 }

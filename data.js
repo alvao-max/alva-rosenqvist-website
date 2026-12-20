@@ -10,6 +10,10 @@ window.SITE = {
   email: "studio@alvarosenqvist.com",
   tiktok: "https://www.tiktok.com/@alvarosenqvist.art",   // the TikTok button on the signature canvas
   currency: "EUR",
+  // Card payments with Stripe. Leave these empty and checkout stays a "request" (no payment taken).
+  // publishableKey: from https://dashboard.stripe.com/apikeys (starts with pk_test_ or pk_live_; safe to be public).
+  // endpoint: the address of your Cloudflare worker (see STRIPE_INTEGRATION_TODO.md), e.g. "https://alva-checkout.yourname.workers.dev".
+  stripe: { publishableKey: "", endpoint: "" },
   works: [
     { id: "untitled-hand", title: "Saudade", year: 2026, medium: "Oil on canvas", size: "80 × 80 cm", price: 1100, status: "available", img: "img/untitled-hand-2.jpg", frame: "wood",
       text: "A face half hidden behind a hand, painted close and life-like in soft greys, from the curve of the ear to the smile left showing beneath the fingers." },

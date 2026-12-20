@@ -1,0 +1,5 @@
+# Only needed if you deploy from a terminal with `npx wrangler deploy`.
+# The secret key is NOT stored here: run `npx wrangler secret put STRIPE_SECRET_KEY`.
+name = "alva-checkout"
+main = "worker.js"
+compatibility_date = "2026-12-01"
