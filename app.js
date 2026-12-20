@@ -106,9 +106,9 @@ function layout() {
   // flowers on a plinth (cut from a 941px-tall photo: crop 270×516 from y 425, base at y 887)
   const ps = Math.min(1, bs * 1.4);
   // each stand is a 270px-wide cutout; FOOT is the row of its base in the cutout
-  const FOOT = { 'calla-stand': 547, 'cream-stand-2': 462, 'record-stand': 364 };
+  const FOOT = { 'calla-stand': 547, 'cream-stand-2': 462, 'turntable-stand': 364 };
   // visible left and right edge (flowers included) of each 270px-wide stand cutout, to centre it
-  const SPAN = { 'calla-stand': [20, 242], 'cream-stand-2': [63, 187], 'record-stand': [16, 250] };
+  const SPAN = { 'calla-stand': [20, 242], 'cream-stand-2': [63, 187], 'turntable-stand': [16, 250] };
   pieces.forEach((p, k) => { if (!W[k].decor) return; const [l, r] = SPAN[W[k].decor] || [0, 270];
     p.querySelector('img').style.marginLeft = (135 - (l + r) / 2) * k941 * ps + 'px'; });
   // canvases hang with the same stretch of bare wall between every pair; a flower stand is decor,
@@ -132,8 +132,9 @@ function layout() {
   // the record player: a tap area over the player and its plinth, and the Tap label just above the lid
   pieces.forEach((p, k) => { if (!W[k].music) return;
     const u = k941 * ps, top = 887 * k941 - FOOT[W[k].decor] * u, ml = (135 - (16 + 250) / 2) * u;
-    Object.assign(p.querySelector('.tapzone').style, { left: ml + (16 - 135) * u + 'px', width: 234 * u + 'px', top: top + 10 * u + 'px', height: 356 * u + 'px' });
-    Object.assign(p.querySelector('.tap').style, { left: ml + 'px', top: top + 4 * u + 'px' }); });
+    const lid = 40;   // row of the top of the dust cover in the cutout
+    Object.assign(p.querySelector('.tapzone').style, { left: ml + (16 - 135) * u + 'px', width: 234 * u + 'px', top: top + lid * u + 'px', height: (366 - lid) * u + 'px' });
+    Object.assign(p.querySelector('.tap').style, { left: ml + 'px', top: top + (lid - 4) * u + 'px' }); });
   benchEls.forEach(el => Object.assign(el.querySelector('img').style, { width: 920 * k941 * bs + 'px', top: foot - 257 * k941 * bs + 'px', left: 0 }));
   // on phones the scroll hint sits low on the wall, just above the floor line
   document.documentElement.style.setProperty('--hy', vw <= 760 ? fy - vh * 0.022 + 'px' : '');
