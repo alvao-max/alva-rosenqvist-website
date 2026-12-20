@@ -425,9 +425,9 @@ document.querySelectorAll('[data-go]').forEach(a => a.addEventListener('click', 
   if (g === 'gallery') { closePanels(); unfocus(); } else { if (g === 'cart') renderCart(); openPanel(g); }
 }));
 
-// ---------- record player music (original tracks, made for this site) ----------
+// ---------- record player music (Alva's songs, from Epidemic Sound) ----------
 {
-  const TRACKS = [['Amber', 'music/amber.mp3'], ['Dusk', 'music/dusk.mp3'], ['Late', 'music/late.mp3']];
+  const TRACKS = [['Cocktail Breeze', 'music/cocktail-breeze.mp3'], ['Origins', 'music/origins.mp3'], ['Oxygen', 'music/oxygen.mp3'], ['Sorry', 'music/sorry.mp3']];
   const k = W.findIndex(w => w.music), p = pieces[k];
   if (p) {
     const audio = new Audio(); audio.preload = 'none';
