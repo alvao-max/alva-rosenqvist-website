@@ -14,7 +14,6 @@ window.SITE = {
     { decor: "record-stand", music: true },
     { id: "caught-in-the-moment", title: "Caught in the moment", year: 2026, medium: "Oil on canvas", size: "89 × 116 cm", price: 830, status: "available", img: "img/caught-in-the-moment.jpg", frame: "wood",
       text: "A woman caught mid-laugh, head thrown back and hair sweeping across the canvas, painted in soft blacks and whites." },
-    { decor: "calla-stand" },
     { soon: true, size: "110 × 144 cm", img: "img/a5.jpg", frame: "wood" },
     { soon: true, size: "120 × 150 cm", img: "img/a6.jpg", frame: "wood" },
     { decor: "cream-stand-2" },
