@@ -9,14 +9,14 @@ window.SITE = {
   email: "studio@alvarosenqvist.com",
   currency: "EUR",
   works: [
-    { id: "untitled-hand", title: "Saudade", year: 2026, medium: "Oil on canvas", size: "80 × 80 cm", price: 1100, status: "sold", img: "img/untitled-hand-2.jpg", frame: "wood",
+    { id: "untitled-hand", title: "Saudade", year: 2026, medium: "Oil on canvas", size: "80 × 80 cm", price: 1100, status: "available", img: "img/untitled-hand-2.jpg", frame: "wood",
       text: "A face half hidden behind a hand, painted close and life-like in soft greys, from the curve of the ear to the smile left showing beneath the fingers." },
     { decor: "record-stand", music: true },
     { id: "caught-in-the-moment", title: "Caught in the moment", year: 2026, medium: "Oil on canvas", size: "89 × 116 cm", price: 830, status: "available", img: "img/caught-in-the-moment.jpg", frame: "wood",
       text: "A woman caught mid-laugh, head thrown back and hair sweeping across the canvas, painted in soft blacks and whites." },
     { soon: true, size: "110 × 144 cm", img: "img/a5.jpg", frame: "wood" },
     { soon: true, size: "120 × 150 cm", img: "img/a6.jpg", frame: "wood" },
-    { decor: "cream-stand-2" },
+    { decor: "cream-stand-3" },
     { soon: true, size: "150 × 122 cm", img: "img/a7.jpg", frame: "wood" },
     { soon: true, size: "100 × 130 cm", img: "img/a8.jpg", frame: "wood" },
     { soon: true, size: "130 × 100 cm", img: "img/a9.jpg", frame: "wood" }
