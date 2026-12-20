@@ -106,9 +106,9 @@ function layout() {
   // flowers on a plinth (cut from a 941px-tall photo: crop 270×516 from y 425, base at y 887)
   const ps = Math.min(1, bs * 1.4);
   // each stand is a 270px-wide cutout; FOOT is the row of its base in the cutout
-  const FOOT = { 'calla-stand': 547, 'cream-stand-3': 462, 'record-stand': 364 };
+  const FOOT = { 'calla-stand': 547, 'cream-stand-4': 462, 'record-stand': 364 };
   // visible left and right edge (flowers included) of each 270px-wide stand cutout, to centre it
-  const SPAN = { 'calla-stand': [20, 242], 'cream-stand-3': [63, 187], 'record-stand': [16, 250] };
+  const SPAN = { 'calla-stand': [20, 242], 'cream-stand-4': [63, 187], 'record-stand': [16, 250] };
   pieces.forEach((p, k) => { if (!W[k].decor) return; const [l, r] = SPAN[W[k].decor] || [0, 270];
     p.querySelector('img').style.marginLeft = (135 - (l + r) / 2) * k941 * ps + 'px'; });
   // canvases hang with the same stretch of bare wall between every pair; a flower stand is decor,

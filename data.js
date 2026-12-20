@@ -16,7 +16,7 @@ window.SITE = {
       text: "A woman caught mid-laugh, head thrown back and hair sweeping across the canvas, painted in soft blacks and whites." },
     { soon: true, size: "110 × 144 cm", img: "img/a5.jpg", frame: "wood" },
     { soon: true, size: "120 × 150 cm", img: "img/a6.jpg", frame: "wood" },
-    { decor: "cream-stand-3" },
+    { decor: "cream-stand-4" },
     { soon: true, size: "150 × 122 cm", img: "img/a7.jpg", frame: "wood" },
     { soon: true, size: "100 × 130 cm", img: "img/a8.jpg", frame: "wood" },
     { soon: true, size: "130 × 100 cm", img: "img/a9.jpg", frame: "wood" }
