@@ -428,7 +428,7 @@ document.querySelectorAll('[data-go]').forEach(a => a.addEventListener('click', 
 
 // ---------- record player music (Alva's songs, from Epidemic Sound) ----------
 {
-  const TRACKS = [['Sorry', 'music/sorry.mp3'], ['Dawn', 'music/dawn.mp3'], ['Origins', 'music/origins.mp3'], ['Etaga', 'music/etaga.mp3']];
+  const TRACKS = [['Sorry', 'music/sorry.mp3'], ['Origins', 'music/origins.mp3'], ['Etaga', 'music/etaga.mp3']];
   const k = W.findIndex(w => w.music), p = pieces[k];
   if (p) {
     const audio = new Audio(); audio.preload = 'none';
