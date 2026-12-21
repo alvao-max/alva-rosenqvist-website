@@ -98,7 +98,7 @@ function layout() {
     let h = maxH * (W[k].sign ? 0.72 : 1), w = h * a;   // the signature isn't a work: it doesn't set the scale
     if (cm[k] && isFinite(ppc)) { const ar = cm[k][0] * cm[k][1] * ppc * ppc; w = Math.sqrt(ar * a); h = w / a; // true size, but the photo's own shape so nothing is cropped
       const s = Math.min(1, sW / w, sH / h); w *= s; h *= s; }
-    else if (W[k].sign && vw <= 760) { w = vw * 0.9 - 2 * mat; h = w / a; }   // phones: the signature spans nearly the full width
+    else if (W[k].sign && vw <= 760) { w = vw * 0.78 - 2 * mat; h = w / a; }   // phones: a middle size, between the first (≈68%) and the full-width try (90%)
     else if (w > maxW) { w = maxW; h = w / a; }
     const cy = vh * (vw <= 760 ? 0.43 : 0.41);
     const f = p.querySelector('.frame');
