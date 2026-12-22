@@ -375,7 +375,7 @@ function fillInfo(k) {
   const w = W[k], buyable = w.status === 'available' && !!w.price;
   $('i-year').textContent = w.year;
   $('i-title').textContent = w.title;
-  $('i-spec').textContent = `${w.medium} · ${w.size}`;
+  $('i-spec').textContent = [w.medium, w.size].filter(Boolean).join(' · ');
   $('i-text').textContent = w.text;
   $('i-price').textContent = w.status === 'sold' ? '' : w.price ? fmt(w.price) : 'Price on request';
   const st = $('i-status'); st.textContent = statusLabel[w.status] || ''; st.className = w.status;
