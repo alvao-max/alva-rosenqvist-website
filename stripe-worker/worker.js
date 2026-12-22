@@ -16,6 +16,7 @@
 const WORKS = {
   'untitled-hand':        { name: 'Saudade, original oil on canvas, 80 × 80 cm',              amount: 110000, price: '', image: 'img/untitled-hand-2.jpg' },
   'caught-in-the-moment': { name: 'Caught in the moment, original oil on canvas, 89 × 116 cm', amount: 83000,  price: '', image: 'img/caught-in-the-moment.jpg' },
+  'let-go-with-love':     { name: 'Let go with love, original oil on canvas, 80 × 100 cm',     amount: 55000,  price: '', image: 'img/let-go-with-love.jpg' },
 };
 const CURRENCY = 'eur';
 
