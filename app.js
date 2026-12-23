@@ -35,7 +35,7 @@ track.innerHTML = W.map((w, k) => w.decor ? `
   </div>` : `
   <div class="piece" data-k="${k}">
     <div class="pool"></div>
-    <button class="frame" aria-label="${esc(w.title)}, ${esc(w.year)}"><img src="${esc(w.img)}" alt="${esc(w.title)}" draggable="false"></button>
+    <button class="frame" aria-label="${esc(w.title)}${w.year ? ', ' + esc(w.year) : ''}"><img src="${esc(w.img)}" alt="${esc(w.title)}" draggable="false"></button>
     ${w.status === 'sold' ? '<span class="dot" title="Sold"></span>' : ''}
   </div>`).join('');
 const pieces = [...track.children];
@@ -373,7 +373,7 @@ info.addEventListener('click', e => { if (e.target === info) closeFocus(); });
 
 function fillInfo(k) {
   const w = W[k], buyable = w.status === 'available' && !!w.price;
-  $('i-year').textContent = w.year;
+  $('i-year').textContent = w.year || '';
   $('i-title').textContent = w.title;
   $('i-spec').textContent = [w.medium, w.size].filter(Boolean).join(' · ');
   $('i-text').textContent = w.text;
@@ -471,7 +471,7 @@ addEventListener('hashchange', route);
 $('i-ask').onclick = () => {
   const w = W[+stage.dataset.k];
   $('c-topic').value = 'A specific work';
-  $('c-msg').value = `I'm interested in "${w.title}" (${w.year}).\n\n`;
+  $('c-msg').value = `I'm interested in "${w.title}"${w.year ? ` (${w.year})` : ''}.\n\n`;
   openPanel('contact');
 };
 

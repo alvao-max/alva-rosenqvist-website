@@ -22,6 +22,9 @@ window.SITE = {
     // 6 000 SEK ≈ €550
     { id: "let-go-with-love", title: "Let go with love", year: 2026, medium: "Oil on canvas", size: "80 × 100 cm", price: 550, status: "available", img: "img/let-go-with-love.jpg", frame: "wood",
       text: "Two faces meeting in a kiss, a single tear on his cheek, painted in warm, blurred strokes as if the moment were already slipping away." },
+    // sold; title, size and year still to come from Alva
+    { id: "gaze", title: "Untitled", medium: "Oil on canvas", size: "", status: "sold", img: "img/gaze-sold.jpg", frame: "wood",
+      text: "A woman holding her face in both hands, loose strands of hair falling across a steady, searching gaze, painted in warm sepia tones." },
     { soon: true, size: "110 × 144 cm", img: "img/a5.jpg", frame: "wood" },
     { soon: true, size: "120 × 150 cm", img: "img/a6.jpg", frame: "wood" },
     { decor: "cream-stand-4" },
