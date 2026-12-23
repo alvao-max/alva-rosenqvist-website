@@ -86,7 +86,7 @@ function layout() {
   document.documentElement.style.setProperty('--mat', mat + 'px');
   const maxH = vh * (vw <= 760 ? 0.44 : vh < 500 ? 0.46 : 0.38), maxW = Math.min(gap * 0.5, vw * 0.8);
   // hang every work at true relative scale, using the "W × H cm" in data.js; the largest one fills the space
-  const cm = W.map(w => { if (w.decor || w.sign) return null; const m = /([\d.,]+)\s*[×x]\s*([\d.,]+)/.exec(w.size || ''); return m ? [parseFloat(m[1].replace(',', '.')), parseFloat(m[2].replace(',', '.'))] : null; });
+  const cm = W.map(w => { if (w.decor || w.sign) return null; const m = /([\d.,]+)\s*[×x]\s*([\d.,]+)/.exec(w.scale || w.size || ''); /* scale: hang size only, when the real size isn't known yet */ return m ? [parseFloat(m[1].replace(',', '.')), parseFloat(m[2].replace(',', '.'))] : null; });
   // the smallest work sets the scale: on phones it fills most of the width; anything that would then be too big is held to the space
   const sH = vh * (vw <= 760 ? 0.56 : 0.56), sW = Math.min(gap * 0.86, vw * 0.92);
   const smallest = Math.min(...cm.filter(Boolean).map(([cw, ch]) => Math.max(cw, ch)));
